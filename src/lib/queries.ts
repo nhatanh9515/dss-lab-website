@@ -101,22 +101,22 @@ export const getProductBySlug = unstable_cache(
   { tags: [CONTENT_TAG], revalidate: CACHE_TTL },
 )
 
-/** Danh sách slug sản phẩm đã publish — dùng cho generateStaticParams + sitemap. */
-export const getPublishedProductSlugs = unstable_cache(
-  async (): Promise<string[]> => {
-    const payload = await getPayloadClient()
-    const res = await payload.find({
-      collection: 'products',
-      where: { published: { equals: true } },
-      limit: 500,
-      depth: 0,
-      select: { slug: true },
-    })
-    return res.docs.map((d) => d.slug).filter((s): s is string => Boolean(s))
-  },
-  ['product-slugs'],
-  { tags: [CONTENT_TAG], revalidate: CACHE_TTL },
-)
+/**
+ * Danh sách slug sản phẩm đã publish — dùng cho generateStaticParams.
+ * CỐ TÌNH KHÔNG cache: hàm này chỉ chạy lúc build (không nằm trên đường đi của khách),
+ * mà nếu cache thì bản build mới sẽ dùng lại danh sách cũ và bỏ sót sản phẩm vừa thêm.
+ */
+export const getPublishedProductSlugs = async (): Promise<string[]> => {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'products',
+    where: { published: { equals: true } },
+    limit: 500,
+    depth: 0,
+    select: { slug: true },
+  })
+  return res.docs.map((d) => d.slug).filter((s): s is string => Boolean(s))
+}
 
 /**
  * Sản phẩm liên quan (cùng danh mục, khác chính nó).
