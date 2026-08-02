@@ -151,3 +151,16 @@ Sprint 4: ✅ HOÀN THÀNH (tài liệu deploy, chưa deploy — chờ PM tự b
 - DEPLOY.md: checklist env, GitHub→Vercel, DNS (A @ 76.76.21.21 / CNAME www),
   CORS R2, kiểm tra sau deploy, submit sitemap lên Search Console
 - CHƯA có git remote; CHƯA deploy (PM sẽ tự làm theo DEPLOY.md)
+
+Sprint 5: ✅ TĂNG TỐC (2026-08)
+- Nguyên nhân chậm: (1) mọi request đều query Neon; (2) function Vercel chạy mặc định ở Mỹ
+  trong khi Neon ở ap-southeast-1 → mỗi query đi vòng Thái Bình Dương; (3) cold start Payload.
+- Fix: `unstable_cache` cho toàn bộ query trong src/lib/queries.ts (tag `payload-content`, TTL 1h)
+- src/lib/revalidate.ts + hook afterChange/afterDelete ở Products/Categories/Media/SiteSettings
+  → sửa trong /admin là xoá cache ngay (revalidateTag + revalidatePath).
+  LƯU Ý: Next 16 đổi chữ ký `revalidateTag(tag, profile)` — bắt buộc truyền profile ('max').
+- /san-pham/[slug]: generateStaticParams + `export const revalidate = 3600` → SSG, CDN trả tĩnh.
+  Đã kiểm tra slug không tồn tại vẫn trả HTTP 404 đúng.
+- vercel.json: `"regions": ["sin1"]`.
+- CÒN LẠI: trang chủ "/" vẫn dynamic vì đọc searchParams (?category, ?q). Muốn tĩnh hoàn toàn
+  phải tách bộ lọc ra route riêng (vd /danh-muc/[slug]) — chưa làm, cần PM duyệt vì đổi URL.
