@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import { Phone } from 'lucide-react'
 import { getSiteSettings } from '@/lib/queries'
 
+/** Trang tĩnh, làm mới tối đa mỗi 1 giờ (hoặc ngay khi sửa Cấu hình website). */
+export const revalidate = 3600
+
 export const metadata: Metadata = {
   title: 'Liên hệ',
   description: 'Liên hệ với DSS HOMELAB',

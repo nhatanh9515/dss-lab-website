@@ -1,9 +1,14 @@
 import type { GlobalConfig } from 'payload'
+import { revalidateContent } from '../lib/revalidate'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Cấu hình website',
   admin: { group: 'Nội dung' },
+  hooks: {
+    // Đổi logo/hotline/banner => xoá cache toàn bộ trang khách.
+    afterChange: [() => revalidateContent(['/', '/lien-he'])],
+  },
   access: {
     read: () => true,
   },

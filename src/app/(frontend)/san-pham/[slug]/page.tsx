@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getProductBySlug, getRelatedProducts } from '@/lib/queries'
+import {
+  getProductBySlug,
+  getRelatedProducts,
+  getPublishedProductSlugs,
+} from '@/lib/queries'
 import { getImageUrl, getImageAlt } from '@/lib/format'
 import { Gallery, type GalleryImage } from '@/components/product/Gallery'
 import { Price } from '@/components/product/Price'
@@ -15,6 +19,20 @@ import { getBaseUrl } from '@/lib/site'
 import { richTextToPlain } from '@/lib/format'
 
 type Params = { params: Promise<{ slug: string }> }
+
+/**
+ * Build sẵn HTML cho mọi sản phẩm đang publish ngay lúc deploy.
+ * Khách vào sẽ được CDN trả file tĩnh (rất nhanh, không phải chờ server khởi động,
+ * không truy vấn database). Sản phẩm mới thêm sau khi deploy vẫn chạy được:
+ * lần đầu render tại server rồi lưu lại.
+ */
+export async function generateStaticParams() {
+  const slugs = await getPublishedProductSlugs()
+  return slugs.map((slug) => ({ slug }))
+}
+
+/** Làm mới bản tĩnh tối đa mỗi 1 giờ (sửa trong /admin thì cập nhật ngay qua hook). */
+export const revalidate = 3600
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params

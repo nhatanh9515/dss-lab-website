@@ -1,9 +1,23 @@
 import type { CollectionConfig } from 'payload'
 import { formatSlugHook } from '../lib/formatSlug'
+import { revalidateContent } from '../lib/revalidate'
 
 export const Products: CollectionConfig = {
   slug: 'products',
   labels: { singular: 'Sản phẩm', plural: 'Sản phẩm' },
+  hooks: {
+    // Sửa/xoá sản phẩm => xoá cache trang khách để thấy ngay thay đổi.
+    afterChange: [
+      ({ doc }) => {
+        revalidateContent(['/', doc?.slug ? `/san-pham/${doc.slug}` : ''].filter(Boolean))
+      },
+    ],
+    afterDelete: [
+      ({ doc }) => {
+        revalidateContent(['/', doc?.slug ? `/san-pham/${doc.slug}` : ''].filter(Boolean))
+      },
+    ],
+  },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'price', 'stockStatus', 'category', 'published'],

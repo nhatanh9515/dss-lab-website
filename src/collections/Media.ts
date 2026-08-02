@@ -1,9 +1,14 @@
 import type { CollectionConfig } from 'payload'
+import { revalidateContent } from '../lib/revalidate'
 
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Ảnh', plural: 'Thư viện ảnh' },
   admin: { group: 'Nội dung' },
+  hooks: {
+    afterChange: [() => revalidateContent()],
+    afterDelete: [() => revalidateContent()],
+  },
   access: {
     read: () => true,
   },

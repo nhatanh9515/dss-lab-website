@@ -1,9 +1,14 @@
 import type { CollectionConfig } from 'payload'
 import { formatSlugHook } from '../lib/formatSlug'
+import { revalidateContent } from '../lib/revalidate'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
   labels: { singular: 'Danh mục', plural: 'Danh mục' },
+  hooks: {
+    afterChange: [() => revalidateContent(['/'])],
+    afterDelete: [() => revalidateContent(['/'])],
+  },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'sortOrder'],
