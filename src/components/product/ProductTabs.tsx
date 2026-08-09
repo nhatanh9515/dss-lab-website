@@ -37,13 +37,15 @@ export function ProductTabs({
   return (
     <div className="rounded-xl border border-line">
       {/* Tab headers */}
-      <div className="flex gap-1 overflow-x-auto border-b border-line-subtle px-2">
+      {/* Mobile: cho phép xuống dòng để không bị cắt mất tab cuối.
+          Desktop: 1 hàng, cuộn ngang nếu thiếu chỗ. */}
+      <div className="flex flex-wrap border-b border-line-subtle px-2 md:flex-nowrap md:gap-1 md:overflow-x-auto">
         {tabs.map((t, i) => (
           <button
             key={t.key}
             type="button"
             onClick={() => setActive(i)}
-            className={`whitespace-nowrap px-4 py-3 text-[13px] font-medium tracking-[1px] transition-colors ${
+            className={`whitespace-nowrap px-3 py-3 text-[13px] font-medium tracking-[1px] transition-colors md:px-4 ${
               i === active
                 ? 'border-b-2 border-ink text-ink'
                 : 'border-b-2 border-transparent text-muted'

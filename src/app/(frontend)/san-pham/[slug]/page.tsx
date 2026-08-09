@@ -106,7 +106,9 @@ export default async function ProductDetailPage({ params }: Params) {
         <span className="text-ink">{product.title}</span>
       </nav>
 
-      <div className="grid gap-6 md:grid-cols-[440px_1fr] md:gap-9">
+      {/* min-w-0 trên các cột: không cho nội dung dài (thanh tab) kéo giãn cột
+          rộng hơn màn hình, gây tràn ngang và cắt mất ảnh trên mobile. */}
+      <div className="grid gap-6 md:grid-cols-[440px_1fr] md:gap-9 [&>*]:min-w-0">
         {/* Gallery */}
         <Gallery images={galleryImages} title={product.title} />
 
