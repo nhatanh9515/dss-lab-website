@@ -7,7 +7,7 @@ export const SiteSettings: GlobalConfig = {
   admin: { group: 'Nội dung' },
   hooks: {
     // Đổi logo/hotline/banner => xoá cache toàn bộ trang khách.
-    afterChange: [() => revalidateContent(['/', '/lien-he'])],
+    afterChange: [() => revalidateContent(['/', '/lien-he', '/gioi-thieu'])],
   },
   access: {
     read: () => true,
@@ -108,6 +108,40 @@ export const SiteSettings: GlobalConfig = {
               label: 'Số điện thoại',
             },
           ],
+        },
+      ],
+    },
+    {
+      name: 'about',
+      type: 'group',
+      label: 'Trang Giới thiệu',
+      admin: {
+        description:
+          'Nội dung hiển thị ở trang /gioi-thieu. Để trống sẽ dùng nội dung mặc định có sẵn.',
+      },
+      fields: [
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Tiêu đề trang',
+          admin: { description: 'Mặc định: "Về DSS HOMELAB".' },
+        },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Ảnh đầu trang (tuỳ chọn)',
+        },
+        {
+          name: 'content',
+          type: 'richText',
+          label: 'Nội dung giới thiệu',
+        },
+        {
+          name: 'seoDescription',
+          type: 'textarea',
+          label: 'Mô tả SEO của trang Giới thiệu',
+          admin: { description: 'Dùng cho Google & khi chia sẻ link. Để trống dùng mặc định.' },
         },
       ],
     },

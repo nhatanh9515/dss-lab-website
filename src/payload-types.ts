@@ -650,6 +650,35 @@ export interface SiteSetting {
     callEnabled?: boolean | null;
     callPhone?: string | null;
   };
+  /**
+   * Nội dung hiển thị ở trang /gioi-thieu. Để trống sẽ dùng nội dung mặc định có sẵn.
+   */
+  about?: {
+    /**
+     * Mặc định: "Về DSS HOMELAB".
+     */
+    heading?: string | null;
+    image?: (number | null) | Media;
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Dùng cho Google & khi chia sẻ link. Để trống dùng mặc định.
+     */
+    seoDescription?: string | null;
+  };
   footer?: {
     /**
      * Dòng chữ dưới tên thương hiệu ở chân trang.
@@ -705,6 +734,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         zaloUrl?: T;
         callEnabled?: T;
         callPhone?: T;
+      };
+  about?:
+    | T
+    | {
+        heading?: T;
+        image?: T;
+        content?: T;
+        seoDescription?: T;
       };
   footer?:
     | T
