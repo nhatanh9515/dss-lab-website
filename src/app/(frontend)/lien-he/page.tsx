@@ -34,7 +34,9 @@ export default async function ContactPage() {
         Liên hệ
       </h1>
       <p className="mt-3 text-sm text-ink-soft">
-        Bạn cần tư vấn sản phẩm? Hãy liên hệ với DSS HOMELAB qua các kênh dưới đây.
+        Bạn cần tư vấn về sản phẩm về các vấn đề da? Liên hệ với DSS Homelab qua
+        Facebook, tra từ khóa &lsquo;DSS Homelab&rsquo; hoặc &lsquo;Drug Store
+        Solution&rsquo;. Hoặc các kênh liên hệ dưới đây
       </p>
 
       {/* Hotline */}
