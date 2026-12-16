@@ -45,15 +45,19 @@ export function ProductCard({
           <StockBadge status={product.stockStatus} className="absolute left-2 top-2" />
         </div>
 
-        <h3 className="font-heading text-[15px] font-medium leading-snug text-ink line-clamp-2">
-          {product.title}
-        </h3>
+        {/* Tên + mô tả ngắn: sát nhau hơn, mô tả tối đa 3 dòng với giãn dòng gọn
+            để thẻ không bị dài ra. */}
+        <div className="flex flex-col gap-1">
+          <h3 className="font-heading text-[15px] font-medium leading-snug text-ink line-clamp-2">
+            {product.title}
+          </h3>
 
-        {shortDesc && (
-          <p className="line-clamp-2 text-xs leading-relaxed text-ink-soft">
-            {shortDesc}
-          </p>
-        )}
+          {shortDesc && (
+            <p className="line-clamp-3 text-xs leading-[1.45] text-ink-soft">
+              {shortDesc}
+            </p>
+          )}
+        </div>
       </Link>
 
       <div className="mt-auto flex flex-col gap-2 pt-1">
