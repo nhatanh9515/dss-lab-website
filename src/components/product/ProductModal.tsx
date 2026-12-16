@@ -21,10 +21,14 @@ export function ProductModal({
 }) {
   const router = useRouter()
   const ref = useRef<HTMLDialogElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const dialog = ref.current
     if (dialog && !dialog.open) dialog.showModal()
+    // showModal() tự focus vào nút ✕ đầu tiên → hiện vòng viền focus khó chịu.
+    // Chuyển focus vào vùng nội dung (cũng giúp cuộn bằng phím mũi tên trên desktop).
+    bodyRef.current?.focus({ preventScroll: true })
 
     // Không cho trang phía sau cuộn theo khi đang lướt nội dung popup.
     const html = document.documentElement
@@ -49,7 +53,7 @@ export function ProductModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) close()
       }}
-      className="mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-full flex-col overflow-hidden rounded-t-xl border-0 bg-bg p-0 text-ink shadow-lg animate-in fade-in-0 slide-in-from-bottom-6 duration-200 backdrop:bg-overlay open:flex md:m-auto md:max-h-[88vh] md:max-w-[560px] md:rounded-xl md:slide-in-from-bottom-2"
+      className="mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-full flex-col overflow-hidden rounded-t-xl border-0 bg-bg p-0 text-ink shadow-lg animate-in fade-in-0 slide-in-from-bottom-6 duration-200 backdrop:bg-overlay open:flex md:m-auto md:max-h-[88vh] md:max-w-[640px] md:rounded-xl md:slide-in-from-bottom-2"
     >
       <button
         type="button"
@@ -60,7 +64,11 @@ export function ProductModal({
         <X size={18} />
       </button>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div
+        ref={bodyRef}
+        tabIndex={-1}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
+      >
         {children}
       </div>
 

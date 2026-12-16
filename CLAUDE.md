@@ -177,3 +177,8 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
   (links.zalo của SP → floatingContact.zaloUrl → social.zalo), tự copy sẵn tin nhắn (tên, giá, link SP)
   + toast hướng dẫn dán; không có Zalo nào → gọi điện (callPhone/hotline).
 - Token mới: --overlay (nền mờ sau popup/menu).
+- Bố cục popup: ảnh nhỏ (120px mobile / 220px desktop) bên trái + thông tin chung bên phải;
+  chi tiết (Công dụng/Thành phần/HDSD/Lưu ý) xếp dọc bên dưới. Popup rộng tối đa 640px.
+  Sau showModal() chuyển focus vào vùng nội dung để nút ✕ không hiện viền focus.
+- Thẻ SP: giá ở trên, hàng dưới gồm "Chi tiết" + CTA cùng dòng. "Liên hệ mua" màu --brand-blue,
+  "Mua ngay" (Shopee) giữ nền --ink.

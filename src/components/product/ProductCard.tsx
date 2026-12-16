@@ -26,7 +26,7 @@ export function ProductCard({
   const cta = resolveCta(product, shop)
 
   return (
-    <div className="group flex flex-col gap-2 rounded-lg border border-line p-3 transition-shadow hover:shadow-sm">
+    <div className="group flex flex-col gap-2 rounded-lg border border-line p-2.5 transition-shadow hover:shadow-sm md:p-3">
       <Link href={href} scroll={false} className="flex flex-col gap-2">
         <div className="relative aspect-square overflow-hidden rounded bg-surface">
           {imageUrl ? (
@@ -56,26 +56,29 @@ export function ProductCard({
         )}
       </Link>
 
-      <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+      <div className="mt-auto flex flex-col gap-2 pt-1">
         <Price price={product.price} compareAtPrice={product.compareAtPrice} />
-        <Link
-          href={href}
-          scroll={false}
-          aria-label={`Xem chi tiết ${product.title}`}
-          className="whitespace-nowrap rounded-pill border border-ink px-3 py-1.5 text-[11px] text-ink transition-colors hover:bg-surface"
-        >
-          Chi tiết
-        </Link>
-      </div>
 
-      {cta && (
-        <ProductCta
-          cta={cta}
-          slug={product.slug!}
-          title={product.title}
-          price={product.price}
-        />
-      )}
+        {/* "Chi tiết" + nút CTA cùng một dòng, dưới giá */}
+        <div className={`grid gap-1.5 ${cta ? 'grid-cols-[auto_1fr]' : 'grid-cols-1'}`}>
+          <Link
+            href={href}
+            scroll={false}
+            aria-label={`Xem chi tiết ${product.title}`}
+            className="whitespace-nowrap rounded-pill border border-ink px-2.5 py-2 text-center text-[11px] leading-none text-ink transition-colors hover:bg-surface md:px-3 md:text-[12px]"
+          >
+            Chi tiết
+          </Link>
+          {cta && (
+            <ProductCta
+              cta={cta}
+              slug={product.slug!}
+              title={product.title}
+              price={product.price}
+            />
+          )}
+        </div>
+      </div>
     </div>
   )
 }

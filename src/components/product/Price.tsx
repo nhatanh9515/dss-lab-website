@@ -9,13 +9,18 @@ export function Price({
   price: number
   compareAtPrice?: number | null
   className?: string
-  size?: 'md' | 'lg'
+  /** md: thẻ SP · lg: trang chi tiết · popup: nhỏ hơn trên mobile */
+  size?: 'md' | 'lg' | 'popup'
 }) {
   const hasDiscount = compareAtPrice != null && compareAtPrice > price
-  const priceCls = size === 'lg' ? 'text-2xl' : 'text-[15px]'
+  const priceCls = {
+    md: 'text-[15px]',
+    lg: 'text-2xl',
+    popup: 'text-xl md:text-2xl',
+  }[size]
 
   return (
-    <div className={`flex items-baseline gap-2 ${className}`}>
+    <div className={`flex flex-wrap items-baseline gap-x-2 ${className}`}>
       <span className={`font-semibold text-ink ${priceCls}`}>
         {formatPrice(price)}
       </span>

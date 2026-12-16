@@ -5,11 +5,15 @@ import { Gallery, type GalleryImage } from './Gallery'
 import { Price } from './Price'
 import { StockBadge } from './StockBadge'
 
-/** Nội dung popup sản phẩm: ảnh + thông tin xếp dọc, không chia tab. */
+/**
+ * Nội dung popup sản phẩm:
+ * - Hàng trên: ảnh nhỏ bên trái, thông tin chung (danh mục, tên, giá, kho, mô tả ngắn) bên phải.
+ * - Bên dưới: thông tin chi tiết xếp dọc, không chia tab.
+ */
 export function ProductQuickView({ product }: { product: Product }) {
   const images = (product.images || [])
     .map((it): GalleryImage | null => {
-      const url = getImageUrl(it.image, 'feature')
+      const url = getImageUrl(it.image, 'card')
       return url ? { url, alt: getImageAlt(it.image) } : null
     })
     .filter((x): x is GalleryImage => x !== null)
@@ -25,43 +29,48 @@ export function ProductQuickView({ product }: { product: Product }) {
   ].filter((s) => s.richText || s.text)
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6">
-      {/* Desktop: thu nhỏ ảnh để vẫn thấy tên + giá ngay khi mở popup. */}
-      <div className="md:mx-auto md:w-full md:max-w-[340px]">
+    <div className="flex flex-col gap-5 p-4 md:p-6">
+      {/* min-w-0: không để chữ dài kéo giãn cột gây tràn ngang trên mobile */}
+      <div className="grid grid-cols-[120px_1fr] gap-4 sm:grid-cols-[180px_1fr] md:grid-cols-[220px_1fr] md:gap-6 [&>*]:min-w-0">
         <Gallery
           images={images}
           title={product.title}
-          sizes="(max-width: 768px) 100vw, 340px"
+          sizes="(max-width: 640px) 120px, 220px"
+          compact
         />
-      </div>
 
-      <div className="flex flex-col gap-2">
-        {category && (
-          <span className="text-xs uppercase tracking-[1.5px] text-muted-2">
-            {category.name}
-          </span>
-        )}
-        <h2 className="font-heading text-xl font-medium leading-tight md:text-2xl">
-          {product.title}
-        </h2>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-col gap-2">
+          {/* pr: chừa chỗ cho nút ✕ ở góc phải popup */}
+          <div className="flex flex-col gap-1 pr-10">
+            {category && (
+              <span className="text-[11px] uppercase tracking-[1.5px] text-muted-2">
+                {category.name}
+              </span>
+            )}
+            <h2 className="font-heading text-lg font-medium leading-tight md:text-2xl">
+              {product.title}
+            </h2>
+          </div>
+
           <Price
             price={product.price}
             compareAtPrice={product.compareAtPrice}
-            size="lg"
+            size="popup"
           />
-          {product.volume && (
-            <span className="text-sm text-muted-2">/ {product.volume}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {product.volume && (
+              <span className="text-sm text-muted-2">{product.volume}</span>
+            )}
+            <StockBadge status={product.stockStatus} />
+          </div>
+
+          {product.description && (
+            <div className={`mt-1 ${richTextClass}`}>
+              <RichTextBlock data={product.description} />
+            </div>
           )}
-          <StockBadge status={product.stockStatus} />
         </div>
       </div>
-
-      {product.description && (
-        <div className={richTextClass}>
-          <RichTextBlock data={product.description} />
-        </div>
-      )}
 
       {sections.map((s) => (
         <section key={s.key} className="border-t border-line-subtle pt-4">
