@@ -2,13 +2,28 @@
 
 import { useEffect, useState } from 'react'
 import type { ProductCtaTarget } from '@/lib/contact'
-import { trackBuyClick } from '@/lib/gtag'
+import { trackBuyClick, type BuyChannel } from '@/lib/gtag'
 import { formatPrice } from '@/lib/format'
 
 const LABEL: Record<ProductCtaTarget['kind'], string> = {
   shopee: 'Mua ngay',
+  messenger: 'Liên hệ mua',
   zalo: 'Liên hệ mua',
   call: 'Liên hệ mua',
+}
+
+/** Kênh chat → tên app hiển thị trong hướng dẫn dán tin nhắn. */
+const CHAT_APP: Partial<Record<ProductCtaTarget['kind'], string>> = {
+  messenger: 'Messenger',
+  zalo: 'Zalo',
+}
+
+/** Kênh CTA → kênh analytics (event click_*). */
+const TRACK_CHANNEL: Record<ProductCtaTarget['kind'], BuyChannel> = {
+  shopee: 'shopee',
+  messenger: 'facebook',
+  zalo: 'zalo',
+  call: 'call',
 }
 
 /**
@@ -64,9 +79,11 @@ export function ProductCta({
     return () => clearTimeout(t)
   }, [copied])
 
+  const chatApp = CHAT_APP[cta.kind]
+
   const onClick = () => {
-    trackBuyClick(cta.kind, slug)
-    if (cta.kind === 'zalo') {
+    trackBuyClick(TRACK_CHANNEL[cta.kind], slug)
+    if (chatApp) {
       const url = `${window.location.origin}/san-pham/${slug}`
       copyText(
         `Chào shop, mình muốn mua sản phẩm này:\n${title} – ${formatPrice(price)}\n${url}`,
@@ -80,11 +97,6 @@ export function ProductCta({
     size === 'lg'
       ? 'px-6 py-3 text-sm'
       : 'px-2 py-2 text-[11px] leading-none md:text-[12px]'
-  // "Liên hệ mua" màu xanh Zalo (--zalo); "Mua ngay" (Shopee) giữ nút đen primary.
-  const colorCls =
-    cta.kind === 'shopee'
-      ? 'border-ink bg-ink hover:opacity-90'
-      : 'border-channel-zalo bg-channel-zalo hover:opacity-90'
 
   return (
     <>
@@ -93,15 +105,15 @@ export function ProductCta({
         target={isTel ? undefined : '_blank'}
         rel={isTel ? undefined : 'noopener noreferrer'}
         onClick={onClick}
-        className={`flex w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border font-medium tracking-[.3px] text-bg transition-opacity ${sizeCls} ${colorCls}`}
+        className={`flex w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border border-ink bg-ink font-medium tracking-[.3px] text-bg transition-opacity hover:opacity-90 ${sizeCls}`}
       >
         {LABEL[cta.kind]}
         {size === 'lg' && <span aria-hidden>→</span>}
       </a>
 
-      {size === 'lg' && cta.kind === 'zalo' && (
+      {size === 'lg' && chatApp && (
         <p className="mt-2 text-center text-[11.5px] text-muted">
-          Thông tin sản phẩm sẽ được copy sẵn, bạn chỉ cần dán vào khung chat Zalo.
+          Thông tin sản phẩm sẽ được copy sẵn, bạn chỉ cần dán vào khung chat {chatApp}.
         </p>
       )}
 
@@ -110,7 +122,7 @@ export function ProductCta({
           role="status"
           className="fixed inset-x-4 bottom-24 z-[70] mx-auto max-w-sm rounded bg-ink px-4 py-3 text-center text-[13px] leading-relaxed text-bg shadow-md"
         >
-          Đã copy thông tin sản phẩm. Dán vào khung chat Zalo để gửi shop nhé!
+          Đã copy thông tin sản phẩm. Dán vào khung chat {chatApp} để gửi shop nhé!
         </div>
       )}
     </>

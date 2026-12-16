@@ -174,12 +174,13 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
   Back/Esc/bấm nền → đóng. Mở thẳng link/F5 → trang chi tiết đầy đủ (giữ SEO). Đã test 404 vẫn đúng.
 - Link mở popup dùng scroll={false} để không nhảy lên đầu trang.
 - Nút CTA (src/lib/contact.ts resolveCta + components/product/ProductCta.tsx), dùng ở thẻ SP và popup:
-  có links.shopee & còn hàng → "Mua ngay" (Shopee); ngược lại → "Liên hệ mua" mở Zalo
-  (links.zalo của SP → floatingContact.zaloUrl → social.zalo), tự copy sẵn tin nhắn (tên, giá, link SP)
-  + toast hướng dẫn dán; không có Zalo nào → gọi điện (callPhone/hotline).
+  có links.shopee & còn hàng → "Mua ngay" (Shopee); ngược lại → "Liên hệ mua" mở MESSENGER
+  (links.facebook của SP → floatingContact.messengerUrl, gắn ?ref=<slug>), tự copy sẵn tin nhắn
+  (tên, giá, link SP) + toast hướng dẫn dán; không có Messenger → Zalo → gọi điện.
+  GA4: Messenger bắn click_facebook.
 - Token mới: --overlay (nền mờ sau popup/menu).
 - Bố cục popup: ảnh nhỏ (120px mobile / 220px desktop) bên trái + thông tin chung bên phải;
   chi tiết (Công dụng/Thành phần/HDSD/Lưu ý) xếp dọc bên dưới. Popup rộng tối đa 640px.
   Sau showModal() chuyển focus vào vùng nội dung để nút ✕ không hiện viền focus.
-- Thẻ SP: giá ở trên, hàng dưới gồm "Chi tiết" + CTA cùng dòng. "Liên hệ mua" màu --zalo (#0068FF),
-  "Mua ngay" (Shopee) giữ nền --ink.
+- Thẻ SP: giá ở trên, hàng dưới gồm "Chi tiết" + CTA cùng dòng. Mọi nút CTA nền --ink
+  (PM đã thử xanh rồi chọn lại đen).
