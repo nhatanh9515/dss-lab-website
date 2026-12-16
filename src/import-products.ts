@@ -1,5 +1,5 @@
 /**
- * Import danh mục + sản phẩm DSS HOMELAB từ bảng dữ liệu (Google Sheet).
+ * Import danh mục + sản phẩm DSS Lab từ bảng dữ liệu (Google Sheet).
  * XÓA toàn bộ sản phẩm & danh mục cũ rồi tạo mới.
  * KHÔNG đụng tới ảnh (media) — ảnh sẽ cập nhật sau.
  *
@@ -325,7 +325,8 @@ const run = async () => {
         sortOrder: order,
         published: p.published,
         seo: {
-          title: `${p.title} | DSS HOMELAB`,
+          // Không nối tên thương hiệu — layout đã tự thêm "| DSS Lab" vào title.
+          title: p.title,
           description: p.short,
         },
       },

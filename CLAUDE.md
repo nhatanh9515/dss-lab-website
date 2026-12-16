@@ -1,4 +1,4 @@
-# DỰ ÁN: Website giới thiệu sản phẩm mỹ phẩm DSS HOMELAB
+# DỰ ÁN: Website giới thiệu sản phẩm mỹ phẩm DSS Lab (tên cũ: DSS HOMELAB, đổi 2026-12)
 
 ## Mục tiêu
 Website catalogue sản phẩm. KHÔNG có giỏ hàng, KHÔNG thanh toán.
@@ -181,6 +181,14 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
   (tên, giá, link SP) + toast hướng dẫn dán; không có Messenger → Zalo → gọi điện.
   GA4: Messenger bắn click_facebook.
 - Token mới: --overlay (nền mờ sau popup/menu).
+- Đổi tên thương hiệu DSS HOMELAB → "DSS Lab" (SITE_NAME trong src/lib/site.ts; logo hiển thị
+  viết HOA bằng CSS → "DSS LAB"). SEO title sản phẩm KHÔNG nối tên thương hiệu (layout tự nối "| DSS Lab").
+  Giữ nguyên tên kỹ thuật: bucket R2 dss-homelab-media, repo, package name, email admin seed.
+- Nút nổi góc phải (CMS > Cấu hình website > Nút liên hệ nổi): Messenger + Zalo (zalo.me/0979714503),
+  đã TẮT nút gọi điện.
+- LƯU Ý CACHE: sửa dữ liệu bằng script (tsx, ngoài Next) KHÔNG xoá cache → web live cập nhật chậm tới 1h.
+  Muốn thấy ngay: vào /admin → Cấu hình website → bấm Lưu (hook revalidate chạy trên Vercel).
+  Build local cũng giữ cache cũ ở .next.nosync/cache/fetch-cache — xoá thư mục đó trước khi build để test dữ liệu mới.
 - Bố cục popup: ảnh nhỏ (120px mobile / 220px desktop) bên trái + thông tin chung bên phải;
   chi tiết (Công dụng/Thành phần/HDSD/Lưu ý) xếp dọc bên dưới. Popup rộng tối đa 640px.
   Sau showModal() chuyển focus vào vùng nội dung để nút ✕ không hiện viền focus.

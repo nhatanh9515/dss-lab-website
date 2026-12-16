@@ -1,17 +1,18 @@
 import type { Metadata } from 'next'
 import { Phone } from 'lucide-react'
 import { getSiteSettings } from '@/lib/queries'
+import { SITE_NAME } from '@/lib/site'
 
 /** Trang tĩnh, làm mới tối đa mỗi 1 giờ (hoặc ngay khi sửa Cấu hình website). */
 export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Liên hệ',
-  description: 'Liên hệ với DSS HOMELAB',
+  description: `Liên hệ với ${SITE_NAME}`,
   alternates: { canonical: '/lien-he' },
   openGraph: {
     title: 'Liên hệ',
-    description: 'Liên hệ với DSS HOMELAB',
+    description: `Liên hệ với ${SITE_NAME}`,
     url: '/lien-he',
   },
 }
@@ -34,8 +35,8 @@ export default async function ContactPage() {
         Liên hệ
       </h1>
       <p className="mt-3 text-sm text-ink-soft">
-        Bạn cần tư vấn về sản phẩm về các vấn đề da? Liên hệ với DSS Homelab qua
-        Facebook, tra từ khóa &lsquo;DSS Homelab&rsquo; hoặc &lsquo;Drug Store
+        Bạn cần tư vấn về sản phẩm về các vấn đề da? Liên hệ với {SITE_NAME} qua
+        Facebook, tra từ khóa &lsquo;{SITE_NAME}&rsquo; hoặc &lsquo;Drug Store
         Solution&rsquo;. Hoặc các kênh liên hệ dưới đây
       </p>
 

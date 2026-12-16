@@ -655,7 +655,7 @@ export interface SiteSetting {
    */
   about?: {
     /**
-     * Mặc định: "Về DSS HOMELAB".
+     * Mặc định: "Về DSS Lab".
      */
     heading?: string | null;
     image?: (number | null) | Media;
@@ -685,10 +685,13 @@ export interface SiteSetting {
      */
     tagline?: string | null;
     /**
-     * Để trống sẽ tự hiển thị "<năm hiện tại> © DSS HOMELAB". Nhập gì thì hiện đúng như vậy.
+     * Để trống sẽ tự hiển thị "<năm hiện tại> © DSS Lab". Nhập gì thì hiện đúng như vậy.
      */
     copyright?: string | null;
   };
+  /**
+   * Hiện ĐANG ẨN trên trang chủ (khách vào là thấy danh sách sản phẩm ngay). Dữ liệu vẫn giữ để có thể bật lại sau.
+   */
   homeBanners?:
     | {
         image: number | Media;

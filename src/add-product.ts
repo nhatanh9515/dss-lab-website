@@ -117,7 +117,7 @@ const run = async () => {
     category: cat.docs[0].id,
     published: product.published,
     seo: {
-      // KHÔNG thêm "| DSS HOMELAB" — layout đã tự nối tên thương hiệu vào rồi
+      // KHÔNG thêm "| DSS Lab" — layout đã tự nối tên thương hiệu vào rồi
       // (title.template trong app/(frontend)/layout.tsx), thêm nữa sẽ bị lặp 2 lần.
       title: product.title,
       description: product.short,

@@ -20,7 +20,7 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
-      titleSuffix: ' — DSS HOMELAB',
+      titleSuffix: ' — DSS Lab',
     },
   },
   collections: [Products, Categories, Media, Users],

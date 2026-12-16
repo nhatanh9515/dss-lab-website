@@ -130,7 +130,7 @@ const run = async () => {
         'Ban ngày nhớ dùng kem chống nắng sau khi bôi serum.',
       ]),
       seo: {
-        title: 'Serum Vitamin C dưỡng sáng da | DSS HOMELAB',
+        title: 'Serum Vitamin C dưỡng sáng da',
         description: 'Serum Vitamin C giúp da sáng đều màu, mờ thâm sau 4 tuần.',
       },
     },
@@ -161,7 +161,7 @@ const run = async () => {
         'Lấy lượng vừa đủ, thoa đều và massage nhẹ đến khi thấm.',
       ]),
       seo: {
-        title: 'Kem dưỡng ẩm ban đêm | DSS HOMELAB',
+        title: 'Kem dưỡng ẩm ban đêm',
         description: 'Phục hồi da ban đêm, khoá ẩm suốt 8 giờ.',
       },
     },
@@ -191,7 +191,7 @@ const run = async () => {
         'Tẩy trang môi bằng dầu/tẩy trang chuyên dụng sau khi dùng.',
       ]),
       seo: {
-        title: 'Son kem lì DSS matte | DSS HOMELAB',
+        title: 'Son kem lì DSS matte',
         description: 'Son kem lì lên màu chuẩn, mềm môi, lâu trôi.',
       },
     },

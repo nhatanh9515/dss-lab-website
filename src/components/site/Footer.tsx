@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { SiteSetting } from '@/payload-types'
 import { NAV_LINKS } from './nav-links'
 import { externalHref } from '@/lib/format'
+import { SITE_NAME } from '@/lib/site'
 
 export function Footer({ settings }: { settings: SiteSetting }) {
   const social = settings.social || {}
@@ -18,7 +19,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
   const tagline =
     settings.footer?.tagline ||
     'Mỹ phẩm chăm sóc da lành tính, an toàn cho làn da Việt.'
-  const copyright = settings.footer?.copyright || `${year} © DSS HOMELAB`
+  const copyright = settings.footer?.copyright || `${year} © ${SITE_NAME}`
 
   return (
     <footer className="mt-16 border-t border-line-subtle bg-bg">
@@ -26,8 +27,8 @@ export function Footer({ settings }: { settings: SiteSetting }) {
         <div className="flex flex-col gap-8 md:flex-row md:justify-between">
           {/* Brand */}
           <div className="max-w-sm">
-            <div className="font-heading text-lg font-semibold tracking-[3px]">
-              DSS HOMELAB
+            <div className="font-heading text-lg font-semibold uppercase tracking-[3px]">
+              {SITE_NAME}
             </div>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
               {tagline}

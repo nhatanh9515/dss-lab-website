@@ -124,7 +124,7 @@ export const SiteSettings: GlobalConfig = {
           name: 'heading',
           type: 'text',
           label: 'Tiêu đề trang',
-          admin: { description: 'Mặc định: "Về DSS HOMELAB".' },
+          admin: { description: 'Mặc định: "Về DSS Lab".' },
         },
         {
           name: 'image',
@@ -163,7 +163,7 @@ export const SiteSettings: GlobalConfig = {
           label: 'Dòng bản quyền',
           admin: {
             description:
-              'Để trống sẽ tự hiển thị "<năm hiện tại> © DSS HOMELAB". Nhập gì thì hiện đúng như vậy.',
+              'Để trống sẽ tự hiển thị "<năm hiện tại> © DSS Lab". Nhập gì thì hiện đúng như vậy.',
           },
         },
       ],

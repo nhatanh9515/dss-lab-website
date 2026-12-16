@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { Menu, X, Phone } from 'lucide-react'
 import { NAV_LINKS } from './nav-links'
+import { SITE_NAME } from '@/lib/site'
 
 export function MobileNav({ hotline }: { hotline?: string | null }) {
   const [open, setOpen] = useState(false)
@@ -30,8 +31,8 @@ export function MobileNav({ hotline }: { hotline?: string | null }) {
       {/* Panel — nền trắng đục */}
       <nav className="absolute right-0 top-0 flex h-full w-72 max-w-[80%] flex-col bg-white p-6 shadow-lg">
         <div className="mb-6 flex items-center justify-between">
-          <span className="font-heading text-lg font-semibold tracking-[2px]">
-            DSS HOMELAB
+          <span className="font-heading text-lg font-semibold uppercase tracking-[2px]">
+            {SITE_NAME}
           </span>
           <button
             type="button"

@@ -1,4 +1,4 @@
-# DSS HOMELAB — Website giới thiệu sản phẩm mỹ phẩm
+# DSS Lab — Website giới thiệu sản phẩm mỹ phẩm
 
 Website catalogue sản phẩm mỹ phẩm (không giỏ hàng, không thanh toán). Khách xem
 sản phẩm rồi bấm nút chuyển sang Shopee / TikTok Shop / Zalo / Facebook / Gọi điện.

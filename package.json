@@ -1,7 +1,7 @@
 {
   "name": "dss-homelab",
   "version": "0.1.0",
-  "description": "Website catalogue mỹ phẩm DSS HOMELAB",
+  "description": "Website catalogue mỹ phẩm DSS Lab",
   "private": true,
   "type": "module",
   "scripts": {

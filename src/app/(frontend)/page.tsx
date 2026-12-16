@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { getCategories } from '@/lib/queries'
 import { ProductList } from '@/components/product/ProductList'
 import { ProductGridSkeleton } from '@/components/product/ProductCardSkeleton'
+import { SITE_NAME } from '@/lib/site'
 
 export async function generateMetadata({
   searchParams,
@@ -25,7 +26,7 @@ export async function generateMetadata({
   if (activeCat) {
     return {
       title: activeCat.name,
-      description: `Sản phẩm ${activeCat.name} — DSS HOMELAB.`,
+      description: `Sản phẩm ${activeCat.name} — ${SITE_NAME}.`,
       alternates: { canonical: '/' },
     }
   }

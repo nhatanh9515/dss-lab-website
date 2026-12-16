@@ -8,6 +8,6 @@ export const getBaseUrl = (): string => {
   return url.replace(/\/$/, '')
 }
 
-export const SITE_NAME = 'DSS HOMELAB'
+export const SITE_NAME = 'DSS Lab'
 export const SITE_DESCRIPTION =
   'Mỹ phẩm chăm sóc da lành tính, an toàn cho làn da Việt.'

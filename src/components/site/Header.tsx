@@ -6,6 +6,7 @@ import { getImageUrl } from '@/lib/format'
 import { NAV_LINKS } from './nav-links'
 import { MobileNav } from './MobileNav'
 import { SearchBox } from './SearchBox'
+import { SITE_NAME } from '@/lib/site'
 
 export function Header({ settings }: { settings: SiteSetting }) {
   const logoUrl = getImageUrl(settings.logo, 'thumbnail')
@@ -18,14 +19,14 @@ export function Header({ settings }: { settings: SiteSetting }) {
           {logoUrl ? (
             <Image
               src={logoUrl}
-              alt="DSS HOMELAB"
+              alt={SITE_NAME}
               width={120}
               height={36}
               className="h-8 w-auto object-contain"
             />
           ) : (
-            <span className="font-heading text-base font-semibold tracking-[2px] md:text-xl md:tracking-[3px]">
-              DSS HOMELAB
+            <span className="font-heading text-base font-semibold uppercase tracking-[2px] md:text-xl md:tracking-[3px]">
+              {SITE_NAME}
             </span>
           )}
         </Link>

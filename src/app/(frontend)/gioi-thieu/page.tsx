@@ -3,18 +3,19 @@ import Image from 'next/image'
 import { getSiteSettings } from '@/lib/queries'
 import { RichTextBlock } from '@/components/RichTextBlock'
 import { isRichTextEmpty } from '@/lib/richText'
+import { SITE_NAME } from '@/lib/site'
 
 /** Trang tĩnh, làm mới tối đa mỗi 1 giờ (hoặc ngay khi sửa Cấu hình website). */
 export const revalidate = 3600
 
-const DEFAULT_HEADING = 'Về DSS HOMELAB'
-const DEFAULT_DESCRIPTION = 'Về thương hiệu mỹ phẩm DSS HOMELAB'
+const DEFAULT_HEADING = `Về ${SITE_NAME}`
+const DEFAULT_DESCRIPTION = `Về thương hiệu mỹ phẩm ${SITE_NAME}`
 
 /** Nội dung mặc định khi chủ shop chưa nhập gì trong CMS. */
 const DEFAULT_PARAGRAPHS = [
-  'DSS HOMELAB là thương hiệu mỹ phẩm chăm sóc da hướng tới sự lành tính và an toàn cho làn da Việt. Chúng tôi chọn lọc bảng thành phần rõ ràng, minh bạch, phù hợp với khí hậu và đặc điểm da của người Việt.',
+  `${SITE_NAME} là thương hiệu mỹ phẩm chăm sóc da hướng tới sự lành tính và an toàn cho làn da Việt. Chúng tôi chọn lọc bảng thành phần rõ ràng, minh bạch, phù hợp với khí hậu và đặc điểm da của người Việt.`,
   'Mỗi sản phẩm đều được nghiên cứu để mang lại hiệu quả thật, dịu nhẹ và dễ sử dụng hằng ngày. Chúng tôi tin rằng chăm sóc da nên đơn giản, hiệu quả và bền vững.',
-  'Cảm ơn bạn đã tin tưởng và đồng hành cùng DSS HOMELAB.',
+  `Cảm ơn bạn đã tin tưởng và đồng hành cùng ${SITE_NAME}.`,
 ]
 
 export async function generateMetadata(): Promise<Metadata> {
