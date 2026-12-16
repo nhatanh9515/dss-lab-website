@@ -103,7 +103,9 @@ SiteSettings (global): logo, hotline, các link social, SEO mặc định, banne
 
 ## Quy tắc bắt buộc
 - Mobile-first. 80% traffic là mobile.
-- KHÔNG hiển thị con số tồn kho ra frontend. Chỉ hiện badge theo stockStatus.
+- KHÔNG hiển thị con số tồn kho ra frontend. (2026-12: PM yêu cầu ẨN LUÔN badge còn/sắp hết/hết hàng
+  ở mọi nơi — thẻ SP, popup, trang chi tiết. stockStatus vẫn dùng ngầm: hết hàng → ẩn nút mua trên sàn,
+  CTA chuyển sang "Liên hệ mua"; JSON-LD availability giữ cho SEO. Component StockBadge giữ lại, chưa dùng.)
 - Ngôn ngữ giao diện: tiếng Việt.
 - Mọi nút mua hàng phải bắn GA4 event: click_shopee / click_tiktok / click_zalo / click_facebook / click_call, kèm product slug.
 - Sau mỗi tính năng: chạy `npm run build`, tự sửa hết lỗi, rồi git commit với message rõ ràng.

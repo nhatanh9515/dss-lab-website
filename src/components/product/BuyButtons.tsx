@@ -18,8 +18,9 @@ export function BuyButtons({
 }) {
   const l = links || {}
 
-  // Kênh mua chính trên sàn — bị disable khi hết hàng.
-  const purchase = [
+  // Kênh mua chính trên sàn — ẨN khi hết hàng (không hiện trạng thái kho ra web,
+  // PM yêu cầu 2026-12); khách vẫn còn các nút liên hệ bên dưới.
+  const purchase = (isOutOfStock ? [] : [
     {
       channel: 'shopee' as BuyChannel,
       href: externalHref(l.shopee),
@@ -34,7 +35,7 @@ export function BuyButtons({
       icon: Music2,
       style: 'bg-channel-tiktok text-white',
     },
-  ].filter((b) => b.href)
+  ]).filter((b) => b.href)
 
   // Kênh liên hệ — luôn hiển thị để khách hỏi, kể cả khi hết hàng.
   const contact = [
@@ -73,27 +74,9 @@ export function BuyButtons({
 
   return (
     <div className="flex flex-col gap-3">
-      {isOutOfStock && (
-        <p className="rounded-lg bg-badge-out px-4 py-2.5 text-sm font-medium text-badge-out-text">
-          Tạm hết hàng
-        </p>
-      )}
-
       {/* Nút mua trên sàn */}
       {purchase.map((b) => {
         const Icon = b.icon
-        if (isOutOfStock) {
-          return (
-            <button
-              key={b.channel}
-              type="button"
-              disabled
-              className="flex cursor-not-allowed items-center justify-center gap-2 rounded-pill bg-surface px-5 py-3 text-sm font-medium text-muted-2"
-            >
-              <Icon size={17} /> {b.label}
-            </button>
-          )
-        }
         return (
           <a
             key={b.channel}

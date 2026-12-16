@@ -3,7 +3,6 @@ import Image from 'next/image'
 import type { Product } from '@/payload-types'
 import { getImageUrl, getImageAlt, richTextToPlain } from '@/lib/format'
 import { resolveCta, type ShopContact } from '@/lib/contact'
-import { StockBadge } from './StockBadge'
 import { Price } from './Price'
 import { ProductCta } from './ProductCta'
 
@@ -42,7 +41,6 @@ export function ProductCard({
               Chưa có ảnh
             </div>
           )}
-          <StockBadge status={product.stockStatus} className="absolute left-2 top-2" />
         </div>
 
         {/* Tên + mô tả ngắn: sát nhau hơn, mô tả tối đa 3 dòng với giãn dòng gọn

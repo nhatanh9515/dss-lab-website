@@ -9,7 +9,6 @@ import {
 import { getImageUrl, getImageAlt } from '@/lib/format'
 import { Gallery, type GalleryImage } from '@/components/product/Gallery'
 import { Price } from '@/components/product/Price'
-import { StockBadge } from '@/components/product/StockBadge'
 import { BuyButtons } from '@/components/product/BuyButtons'
 import { ProductTabs } from '@/components/product/ProductTabs'
 import { ProductGrid } from '@/components/product/ProductGrid'
@@ -136,7 +135,6 @@ export default async function ProductDetailPage({ params }: Params) {
             {product.volume && (
               <span className="text-sm text-muted-2">/ {product.volume}</span>
             )}
-            <StockBadge status={product.stockStatus} />
           </div>
 
           {product.description && (

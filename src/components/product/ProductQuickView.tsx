@@ -3,11 +3,11 @@ import { getImageUrl, getImageAlt } from '@/lib/format'
 import { RichTextBlock, richTextClass } from '@/components/RichTextBlock'
 import { Gallery, type GalleryImage } from './Gallery'
 import { Price } from './Price'
-import { StockBadge } from './StockBadge'
 
 /**
  * Nội dung popup sản phẩm:
- * - Hàng trên: ảnh nhỏ bên trái, thông tin chung (danh mục, tên, giá, kho, mô tả ngắn) bên phải.
+ * - Hàng trên: ảnh nhỏ bên trái, thông tin chung (danh mục, tên, giá, mô tả ngắn) bên phải.
+ *   (Không hiện trạng thái kho — PM yêu cầu ẩn, 2026-12.)
  * - Bên dưới: thông tin chi tiết xếp dọc, không chia tab.
  */
 export function ProductQuickView({ product }: { product: Product }) {
@@ -57,12 +57,9 @@ export function ProductQuickView({ product }: { product: Product }) {
             compareAtPrice={product.compareAtPrice}
             size="popup"
           />
-          <div className="flex flex-wrap items-center gap-2">
-            {product.volume && (
-              <span className="text-sm text-muted-2">{product.volume}</span>
-            )}
-            <StockBadge status={product.stockStatus} />
-          </div>
+          {product.volume && (
+            <span className="text-sm text-muted-2">{product.volume}</span>
+          )}
 
           {product.description && (
             <div className={`mt-1 ${richTextClass}`}>
