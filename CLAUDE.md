@@ -150,7 +150,8 @@ Sprint 4: ✅ HOÀN THÀNH (tài liệu deploy, chưa deploy — chờ PM tự b
 - README.md: chạy local, backup DB (Neon PITR / pg_dump), thêm sản phẩm
 - DEPLOY.md: checklist env, GitHub→Vercel, DNS (A @ 76.76.21.21 / CNAME www),
   CORS R2, kiểm tra sau deploy, submit sitemap lên Search Console
-- CHƯA có git remote; CHƯA deploy (PM sẽ tự làm theo DEPLOY.md)
+- (Cập nhật 2026-12) ĐÃ deploy: remote GitHub nhatanh9515/dss-lab-website, Vercel tự deploy khi push `main`.
+  Live: https://dss-lab-website.vercel.app. Theo dõi deploy: `gh api repos/nhatanh9515/dss-lab-website/commits/<sha>/status`.
 
 Sprint 5: ✅ TĂNG TỐC (2026-08)
 - Nguyên nhân chậm: (1) mọi request đều query Neon; (2) function Vercel chạy mặc định ở Mỹ
