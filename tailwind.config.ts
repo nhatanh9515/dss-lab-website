@@ -13,6 +13,7 @@ const config: Config = {
     extend: {
       colors: {
         bg: 'var(--bg)',
+        overlay: 'var(--overlay)',
         surface: 'var(--surface)',
         accent: {
           DEFAULT: 'var(--accent)',

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { RichTextBlock } from '@/components/RichTextBlock'
+import { RichTextBlock, richTextClass } from '@/components/RichTextBlock'
 
 type Tab = {
   key: string
@@ -57,7 +57,7 @@ export function ProductTabs({
       </div>
 
       {/* Nội dung */}
-      <div className="prose-sm px-5 py-5 text-sm leading-relaxed text-ink-soft [&_a]:text-brand-blue [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:font-heading [&_h2]:text-ink [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:font-heading [&_h3]:text-ink [&_li]:ml-4 [&_li]:list-disc [&_p]:mb-3 [&_ul]:mb-3">
+      <div className={`px-5 py-5 ${richTextClass}`}>
         {current.text ? (
           <p className="whitespace-pre-line">{current.text}</p>
         ) : (

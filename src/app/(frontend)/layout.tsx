@@ -58,8 +58,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function FrontendLayout({
   children,
+  modal,
 }: {
   children: React.ReactNode
+  /** Popup sản phẩm (thư mục @modal) — null khi không mở. */
+  modal: React.ReactNode
 }) {
   const settings = await getSiteSettings()
 
@@ -75,6 +78,7 @@ export default async function FrontendLayout({
           fallbackZalo={settings.social?.zalo}
           fallbackHotline={settings.hotline}
         />
+        {modal}
         <Analytics />
       </body>
     </html>

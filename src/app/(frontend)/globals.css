@@ -47,6 +47,9 @@
   --facebook: #1877f2;
   --call: #1a1a1a;
 
+  /* Lớp phủ tối phía sau popup / menu */
+  --overlay: rgba(0, 0, 0, 0.45);
+
   /* Bo góc */
   --radius-sm: 10px;
   --radius: 12px;

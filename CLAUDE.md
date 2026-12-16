@@ -164,3 +164,16 @@ Sprint 5: ✅ TĂNG TỐC (2026-08)
 - vercel.json: `"regions": ["sin1"]`.
 - CÒN LẠI: trang chủ "/" vẫn dynamic vì đọc searchParams (?category, ?q). Muốn tĩnh hoàn toàn
   phải tách bộ lọc ra route riêng (vd /danh-muc/[slug]) — chưa làm, cần PM duyệt vì đổi URL.
+
+Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
+- Trang chủ bỏ banner lớn (field homeBanners trong CMS vẫn giữ, có ghi chú "đang ẩn").
+- Popup sản phẩm = Next "intercepting route": src/app/(frontend)/@modal/(.)san-pham/[slug]
+  + @modal/default.tsx + @modal/[...catchAll] (đóng popup khi điều hướng). Layout nhận prop `modal`.
+  Bấm SP trong web → popup (<dialog>, mobile trượt từ đáy), URL đổi thành /san-pham/<slug>,
+  Back/Esc/bấm nền → đóng. Mở thẳng link/F5 → trang chi tiết đầy đủ (giữ SEO). Đã test 404 vẫn đúng.
+- Link mở popup dùng scroll={false} để không nhảy lên đầu trang.
+- Nút CTA (src/lib/contact.ts resolveCta + components/product/ProductCta.tsx), dùng ở thẻ SP và popup:
+  có links.shopee & còn hàng → "Mua ngay" (Shopee); ngược lại → "Liên hệ mua" mở Zalo
+  (links.zalo của SP → floatingContact.zaloUrl → social.zalo), tự copy sẵn tin nhắn (tên, giá, link SP)
+  + toast hướng dẫn dán; không có Zalo nào → gọi điện (callPhone/hotline).
+- Token mới: --overlay (nền mờ sau popup/menu).

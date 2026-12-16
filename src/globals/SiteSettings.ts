@@ -173,6 +173,10 @@ export const SiteSettings: GlobalConfig = {
       type: 'array',
       label: 'Banner trang chủ',
       labels: { singular: 'Banner', plural: 'Banner' },
+      admin: {
+        description:
+          'Hiện ĐANG ẨN trên trang chủ (khách vào là thấy danh sách sản phẩm ngay). Dữ liệu vẫn giữ để có thể bật lại sau.',
+      },
       fields: [
         {
           name: 'image',

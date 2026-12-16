@@ -24,7 +24,7 @@ export function MobileNav({ hotline }: { hotline?: string | null }) {
     <div className="fixed inset-0 z-[60]">
       {/* Nền mờ */}
       <div
-        className="absolute inset-0 bg-black/40"
+        className="absolute inset-0 bg-overlay"
         onClick={() => setOpen(false)}
       />
       {/* Panel — nền trắng đục */}

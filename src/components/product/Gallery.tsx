@@ -8,9 +8,12 @@ export type GalleryImage = { url: string; alt: string }
 export function Gallery({
   images,
   title,
+  sizes = '(max-width: 768px) 100vw, 440px',
 }: {
   images: GalleryImage[]
   title: string
+  /** Gợi ý độ rộng ảnh cho next/image (tuỳ nơi hiển thị). */
+  sizes?: string
 }) {
   const [active, setActive] = useState(0)
 
@@ -32,7 +35,7 @@ export function Gallery({
           alt={current.alt || title}
           fill
           priority
-          sizes="(max-width: 768px) 100vw, 440px"
+          sizes={sizes}
           className="object-cover"
         />
       </div>
