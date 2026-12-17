@@ -199,4 +199,6 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
 - Menu (header/mobile/footer) chỉ còn "Sản phẩm" + "Liên hệ". Trang /gioi-thieu ẩn khỏi menu & sitemap
   nhưng vẫn mở được bằng link trực tiếp.
 - Trang /lien-he: khối nổi bật đầu trang với nút "Xem danh sách sản phẩm →" về trang chủ.
+- Tên miền chính: https://www.dssofficial.com (dssofficial.com tự chuyển sang www). Canonical/OG/sitemap ở production
+  dùng hằng PRODUCTION_URL trong src/lib/site.ts (không phụ thuộc biến NEXT_PUBLIC_SERVER_URL trên Vercel).
 - LƯU Ý JSX: viết `{SITE_NAME} qua` cuối dòng bị mất dấu cách khi build → câu có biến thì gộp thành 1 template string.

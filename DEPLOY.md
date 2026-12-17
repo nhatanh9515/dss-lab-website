@@ -12,7 +12,7 @@ Làm theo đúng thứ tự. Chỗ nào cần **bạn tự tay làm** đều ghi
 |---|:---:|---|
 | `DATABASE_URI` | ✅ | Neon → **Connection string dạng POOLED** (host có `-pooler`). Xem mục 1. |
 | `PAYLOAD_SECRET` | ✅ | Chuỗi bí mật ngẫu nhiên. **Tạo mới cho production** (xem mục 1). |
-| `NEXT_PUBLIC_SERVER_URL` | ✅ | URL production, vd `https://yourdomain.com` (hoặc link `.vercel.app` nếu chưa có domain). |
+| `NEXT_PUBLIC_SERVER_URL` | ✅ | URL production, vd `https://yourdomain.com` (hoặc link `.vercel.app` nếu chưa có domain). **Từ 2026-12: bản production bỏ qua biến này, dùng `PRODUCTION_URL` = https://www.dssofficial.com trong `src/lib/site.ts`.** |
 | `R2_BUCKET` | ✅ | Tên bucket R2 (đang dùng: `dss-homelab-media`). |
 | `R2_ENDPOINT` | ✅ | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` (KHÔNG kèm tên bucket). |
 | `R2_ACCESS_KEY_ID` | ✅ | R2 API token. |
