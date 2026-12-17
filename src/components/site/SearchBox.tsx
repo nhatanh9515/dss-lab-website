@@ -1,9 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Search } from 'lucide-react'
+import { catalogUrl } from '@/lib/catalog'
 
+/**
+ * Ô tìm kiếm ở header.
+ * - Đang ở trang chủ: gõ tới đâu lọc tới đó (chỉ đổi URL ?q=, danh sách tự lọc trên trình duyệt).
+ * - Trang khác: Enter → về trang chủ với ?q=.
+ */
 export function SearchBox({
   className = '',
   onSubmitted,
@@ -12,28 +18,54 @@ export function SearchBox({
   onSubmitted?: () => void
 }) {
   const router = useRouter()
+  const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [value, setValue] = useState(searchParams.get('q') ?? '')
+  const urlQ = searchParams.get('q') ?? ''
+  const [value, setValue] = useState(urlQ)
+  const onHome = pathname === '/'
 
-  const submit = (e: React.FormEvent) => {
+  // URL đổi từ nơi khác (bấm chip danh mục, Back, ô tìm kiếm còn lại) → cập nhật chữ trong ô.
+  useEffect(() => {
+    setValue((v) => (v.trim() === urlQ.trim() ? v : urlQ))
+  }, [urlQ])
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = e.target.value
+    setValue(v)
+    if (!onHome) return
+    // Chữ đầu tiên → tạo mục lịch sử mới (Back quay về danh sách trước khi tìm); gõ tiếp → thay thế.
+    const url = catalogUrl({ q: v.trim() })
+    if (urlQ) window.history.replaceState(null, '', url)
+    else window.history.pushState(null, '', url)
+  }
+
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const q = value.trim()
-    router.push(q ? `/?q=${encodeURIComponent(q)}` : '/')
+    if (onHome) {
+      // Đã lọc sẵn khi gõ; Enter chỉ ẩn bàn phím (mobile) và cuộn lên đầu danh sách.
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      router.push(catalogUrl({ q }))
+    }
     onSubmitted?.()
   }
 
   return (
     <form
+      role="search"
       onSubmit={submit}
       className={`flex items-center gap-2 rounded-pill border border-line-strong px-3 py-1.5 ${className}`}
     >
       <Search size={15} className="shrink-0 text-muted-2" />
       <input
-        type="text"
+        type="search"
+        enterKeyHint="search"
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={onChange}
         placeholder="Tìm sản phẩm…"
-        className="w-full min-w-0 bg-transparent text-sm text-ink placeholder:text-muted-3 focus:outline-none"
+        className="w-full min-w-0 bg-transparent text-sm text-ink placeholder:text-muted-3 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         aria-label="Tìm sản phẩm"
       />
     </form>

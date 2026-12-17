@@ -1,15 +1,18 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
-import Link from 'next/link'
-import { getCategories } from '@/lib/queries'
-import { ProductList } from '@/components/product/ProductList'
-import { ProductGridSkeleton } from '@/components/product/ProductCardSkeleton'
+import { getCategories, getProducts, getSiteSettings } from '@/lib/queries'
+import { getShopContact } from '@/lib/contact'
+import { richTextToPlain } from '@/lib/format'
+import { normalizeSearch } from '@/lib/catalog'
 import { SITE_NAME } from '@/lib/site'
+import { ProductCard } from '@/components/product/ProductCard'
+import { ProductCatalog, type CatalogEntry } from '@/components/product/ProductCatalog'
+
+type SearchParams = Promise<{ category?: string; q?: string }>
 
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; q?: string }>
+  searchParams: SearchParams
 }): Promise<Metadata> {
   const { category, q } = await searchParams
   const categories = await getCategories()
@@ -33,68 +36,48 @@ export async function generateMetadata({
   return { alternates: { canonical: '/' } }
 }
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; q?: string }>
-}) {
+/**
+ * Trang chủ = danh sách sản phẩm. Server render SẴN TOÀN BỘ SP (dữ liệu lấy từ cache),
+ * bộ lọc danh mục / tìm kiếm chạy ngay trên trình duyệt (ProductCatalog) — bấm lọc không gọi máy chủ.
+ * Bộ lọc trên URL lúc mở trang (?category= / ?q=) được áp ngay khi render nên không bị chớp.
+ *
+ * LƯU Ý: trang này cố ý để DYNAMIC (đọc searchParams). Đã thử build tĩnh nhưng router của
+ * Next 16 nhớ URL có ?category= của lần mở đầu tiên rồi chuyển ngược về đó khi bấm link "/"
+ * (logo, menu "Sản phẩm") → lỗi. Banner lớn đã bỏ (yêu cầu PM); dữ liệu banner trong CMS vẫn giữ.
+ */
+export default async function HomePage({ searchParams }: { searchParams: SearchParams }) {
   const { category, q } = await searchParams
-  // Banner lớn đã bỏ (yêu cầu PM): vào trang là thấy danh sách sản phẩm ngay.
-  // Dữ liệu banner trong CMS vẫn giữ, chỉ không hiển thị.
-  const categories = await getCategories()
-  const activeCat = categories.find((c) => c.slug === category)
+  const [categories, products, settings] = await Promise.all([
+    getCategories(),
+    getProducts(),
+    getSiteSettings(),
+  ])
+  const shop = getShopContact(settings)
 
-  const heading = q
-    ? `Kết quả tìm kiếm: “${q}”`
-    : activeCat
-      ? activeCat.name
-      : 'Tất cả sản phẩm'
+  const entries: CatalogEntry[] = products.map((p) => {
+    const cat = typeof p.category === 'object' && p.category ? p.category : null
+    return {
+      key: String(p.id),
+      category: cat?.slug ?? '',
+      text: normalizeSearch(
+        [p.title, p.seo?.description, richTextToPlain(p.description), cat?.name]
+          .filter(Boolean)
+          .join(' '),
+      ),
+      card: <ProductCard product={p} shop={shop} />,
+    }
+  })
 
   return (
     <main className="mx-auto max-w-content px-4 py-6 md:px-9 md:py-8">
-      {/* Bộ lọc danh mục */}
-      <div className="flex flex-wrap gap-2">
-        <Link
-          href="/"
-          className={`rounded-pill px-4 py-2 text-[13px] transition-colors ${
-            !category && !q
-              ? 'bg-ink text-white'
-              : 'border border-line-strong text-ink hover:bg-surface'
-          }`}
-        >
-          Tất cả
-        </Link>
-        {categories.map((c) => (
-          <Link
-            key={c.id}
-            href={`/?category=${c.slug}`}
-            className={`rounded-pill px-4 py-2 text-[13px] transition-colors ${
-              category === c.slug
-                ? 'bg-ink text-white'
-                : 'border border-line-strong text-ink hover:bg-surface'
-            }`}
-          >
-            {c.name}
-          </Link>
-        ))}
-      </div>
-
-      {/* Tiêu đề + danh sách (chỉ phần này đổi khi lọc/tìm) */}
-      <div className="mt-6">
-        <h1 className="mb-4 font-heading text-lg font-medium tracking-[2px] md:text-xl">
-          {heading}
-        </h1>
-        <Suspense
-          key={`${category ?? ''}-${q ?? ''}`}
-          fallback={<ProductGridSkeleton />}
-        >
-          <ProductList
-            categorySlug={category}
-            q={q}
-            activeCatName={activeCat?.name}
-          />
-        </Suspense>
-      </div>
+      <ProductCatalog
+        categories={categories
+          .filter((c) => c.slug)
+          .map((c) => ({ slug: c.slug as string, name: c.name }))}
+        entries={entries}
+        initialFilter={{ category: category ?? '', q: (q ?? '').trim() }}
+        defaultTitle={settings.defaultSeo?.title || `${SITE_NAME} — Mỹ phẩm chăm sóc da`}
+      />
     </main>
   )
 }

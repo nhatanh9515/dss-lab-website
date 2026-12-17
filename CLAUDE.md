@@ -130,7 +130,7 @@ Sprint 2: ✅ HOÀN THÀNH (frontend cho khách, mobile-first)
 - Chi tiết (/san-pham/[slug]): gallery, giá + giá gạch, badge kho, mô tả, tabs Công dụng/Thành phần INCI/HDSD, khối nút mua, SP liên quan
 - <BuyButtons/>: chỉ render nút có link; nút gọi dùng tel:; hết hàng → disable nút mua + hiện "Tạm hết hàng"; bắn GA4 event click_*
 - Trang /gioi-thieu (tĩnh) và /lien-he (từ SiteSettings)
-- Loading skeleton qua <Suspense> trong trang (KHÔNG dùng loading.tsx vì nó làm notFound() trả 200 thay vì 404), empty state, not-found (404 chuẩn)
+- Loading skeleton qua <Suspense> trong trang (2026-12: trang chủ bỏ skeleton vì lọc trên trình duyệt) (KHÔNG dùng loading.tsx vì nó làm notFound() trả 200 thay vì 404), empty state, not-found (404 chuẩn)
 - GA4 nạp qua NEXT_PUBLIC_GA4_ID (tuỳ chọn); thêm 3 field cho Product: benefits(richText), ingredients(textarea), howToUse(richText)
 - LƯU Ý cho sprint sau: không đặt loading.tsx ở gốc (frontend) hay ở san-pham/ vì sẽ phá HTTP 404 của trang chi tiết
 
@@ -201,4 +201,12 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
 - Trang /lien-he: khối nổi bật đầu trang với nút "Xem danh sách sản phẩm →" về trang chủ.
 - Tên miền chính: https://www.dssofficial.com (dssofficial.com tự chuyển sang www). Canonical/OG/sitemap ở production
   dùng hằng PRODUCTION_URL trong src/lib/site.ts (không phụ thuộc biến NEXT_PUBLIC_SERVER_URL trên Vercel).
+- BỘ LỌC TỨC THÌ (trang chủ): server render sẵn TOÀN BỘ SP (thẻ SP là server component truyền vào
+  client component ProductCatalog). Bấm chip danh mục / gõ ô tìm kiếm ở header chỉ ẩn-hiện thẻ trên trình duyệt
+  + đổi URL bằng history.pushState/replaceState (Next tự đồng bộ useSearchParams) → không gọi máy chủ.
+  Tìm kiếm không dấu (src/lib/catalog.ts normalizeSearch). UrlSync (useSearchParams, bọc Suspense) bắt Back/Forward
+  & link "/"; bỏ qua khi pathname ≠ "/" (popup SP đang mở) để giữ bộ lọc phía sau popup.
+  Trang chủ CỐ Ý để dynamic: đã thử build tĩnh nhưng router Next 16 nhớ URL ?category= của lần mở đầu
+  và chuyển ngược về đó khi bấm logo/menu "Sản phẩm" → đừng chuyển sang static nếu chưa xử lý được lỗi này.
+  Đã xoá ProductList + ProductCardSkeleton (không còn dùng).
 - LƯU Ý JSX: viết `{SITE_NAME} qua` cuối dòng bị mất dấu cách khi build → câu có biến thì gộp thành 1 template string.
