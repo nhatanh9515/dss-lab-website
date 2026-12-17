@@ -35,7 +35,7 @@ export default async function ContactPage() {
       {/* Lối tắt nổi bật đầu trang: quay về danh sách sản phẩm (trang chủ) */}
       <div className="mb-8 flex flex-col gap-3 rounded-lg bg-accent px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink">
-          Khám phá các sản phẩm của {SITE_NAME}
+          Danh sách các sản phẩm
         </p>
         <Link
           href="/"
@@ -49,7 +49,10 @@ export default async function ContactPage() {
         Liên hệ
       </h1>
       <p className="mt-3 text-sm text-ink-soft">
-        {`Bạn cần tư vấn về sản phẩm về các vấn đề da? Liên hệ với ${SITE_NAME} qua Facebook, tra từ khóa ‘${SITE_NAME}’ hoặc ‘Drug Store Solution’. Hoặc các kênh liên hệ dưới đây`}
+        {'Liên hệ tư vấn sản phẩm hoặc hợp tác kinh doanh, vui lòng liên hệ các kênh dưới đây hoặc '}
+        <strong className="font-semibold text-ink">
+          {`tra từ khóa ‘${SITE_NAME}’ hoặc ‘Drug Store Solution’ để tìm chúng tôi trên Facebook`}
+        </strong>
       </p>
 
       {/* Hotline */}
