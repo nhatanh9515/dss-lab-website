@@ -1,6 +1,8 @@
 'use client'
 
-import { Phone, MessageCircle, Facebook } from 'lucide-react'
+import type { ComponentType } from 'react'
+import { Phone, Facebook } from 'lucide-react'
+import { ZaloIcon } from '@/components/icons/ZaloIcon'
 import type { SiteSetting } from '@/payload-types'
 import { trackBuyClick, type BuyChannel } from '@/lib/gtag'
 import { externalHref } from '@/lib/format'
@@ -9,7 +11,8 @@ type Item = {
   channel: BuyChannel
   href: string
   label: string
-  icon: typeof Phone
+  icon: ComponentType<{ size?: number }>
+  iconSize?: number
   isTel?: boolean
   accent?: boolean
 }
@@ -48,7 +51,8 @@ export function FloatingContact({
       channel: 'zalo',
       href: zaloUrl,
       label: 'Zalo',
-      icon: MessageCircle,
+      icon: ZaloIcon,
+      iconSize: 34,
       accent: true,
     })
   }
@@ -85,7 +89,7 @@ export function FloatingContact({
                 : 'border border-line bg-bg text-ink'
             }`}
           >
-            <Icon size={20} />
+            <Icon size={item.iconSize ?? 20} />
           </a>
         )
       })}

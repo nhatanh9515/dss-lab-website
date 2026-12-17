@@ -192,5 +192,11 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
 - Bố cục popup: ảnh nhỏ (120px mobile / 220px desktop) bên trái + thông tin chung bên phải;
   chi tiết (Công dụng/Thành phần/HDSD/Lưu ý) xếp dọc bên dưới. Popup rộng tối đa 640px.
   Sau showModal() chuyển focus vào vùng nội dung để nút ✕ không hiện viền focus.
-- Thẻ SP: giá ở trên, hàng dưới gồm "Chi tiết" + CTA cùng dòng. Mọi nút CTA nền --ink
+- Thẻ SP: giá ở trên, hàng dưới gồm "Chi tiết" + CTA cùng dòng, 2 nút RỘNG/CAO BẰNG NHAU (grid-cols-2,
+  cỡ chung CARD_BTN_SIZE trong components/product/card-button.ts; màn <340px xếp chồng). Mọi nút CTA nền --ink
   (PM đã thử xanh rồi chọn lại đen).
+- Nút nổi Zalo dùng icon Zalo tự vẽ (components/icons/ZaloIcon.tsx — lucide không có icon Zalo).
+- Menu (header/mobile/footer) chỉ còn "Sản phẩm" + "Liên hệ". Trang /gioi-thieu ẩn khỏi menu & sitemap
+  nhưng vẫn mở được bằng link trực tiếp.
+- Trang /lien-he: khối nổi bật đầu trang với nút "Xem danh sách sản phẩm →" về trang chủ.
+- LƯU Ý JSX: viết `{SITE_NAME} qua` cuối dòng bị mất dấu cách khi build → câu có biến thì gộp thành 1 template string.

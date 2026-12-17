@@ -5,6 +5,7 @@ import { getImageUrl, getImageAlt, richTextToPlain } from '@/lib/format'
 import { resolveCta, type ShopContact } from '@/lib/contact'
 import { Price } from './Price'
 import { ProductCta } from './ProductCta'
+import { CARD_BTN_SIZE } from './card-button'
 
 /**
  * Thẻ sản phẩm. Bấm vào ảnh/tên/"Chi tiết" → mở popup (route chặn ở @modal),
@@ -25,7 +26,7 @@ export function ProductCard({
   const cta = resolveCta(product, shop)
 
   return (
-    <div className="group flex flex-col gap-2 rounded-lg border border-line p-2.5 transition-shadow hover:shadow-sm md:p-3">
+    <div className="group flex flex-col gap-2 rounded-lg border border-line p-2 transition-shadow hover:shadow-sm md:p-3">
       <Link href={href} scroll={false} className="flex flex-col gap-2">
         <div className="relative aspect-square overflow-hidden rounded bg-surface">
           {imageUrl ? (
@@ -61,13 +62,15 @@ export function ProductCard({
       <div className="mt-auto flex flex-col gap-2 pt-1">
         <Price price={product.price} compareAtPrice={product.compareAtPrice} />
 
-        {/* "Chi tiết" + nút CTA cùng một dòng, dưới giá */}
-        <div className={`grid gap-1.5 ${cta ? 'grid-cols-[auto_1fr]' : 'grid-cols-1'}`}>
+        {/* "Chi tiết" + nút CTA cùng một dòng, dưới giá — 2 nút rộng/cao bằng nhau */}
+        <div
+          className={`grid gap-1 md:gap-1.5 ${cta ? 'grid-cols-1 min-[340px]:grid-cols-2' : 'grid-cols-1'}`}
+        >
           <Link
             href={href}
             scroll={false}
             aria-label={`Xem chi tiết ${product.title}`}
-            className="whitespace-nowrap rounded-pill border border-ink px-2.5 py-2 text-center text-[11px] leading-none text-ink transition-colors hover:bg-surface md:px-3 md:text-[12px]"
+            className={`flex min-w-0 items-center justify-center whitespace-nowrap rounded-pill border border-ink font-medium text-ink transition-colors hover:bg-surface ${CARD_BTN_SIZE}`}
           >
             Chi tiết
           </Link>

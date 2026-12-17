@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import type { ProductCtaTarget } from '@/lib/contact'
 import { trackBuyClick, type BuyChannel } from '@/lib/gtag'
 import { formatPrice } from '@/lib/format'
+import { CARD_BTN_SIZE } from './card-button'
 
 const LABEL: Record<ProductCtaTarget['kind'], string> = {
   shopee: 'Mua ngay',
@@ -95,8 +96,8 @@ export function ProductCta({
   const isTel = cta.kind === 'call'
   const sizeCls =
     size === 'lg'
-      ? 'px-6 py-3 text-sm'
-      : 'px-2 py-2 text-[11px] leading-none md:text-[12px]'
+      ? 'px-6 py-3 text-sm tracking-[.3px]'
+      : CARD_BTN_SIZE
 
   return (
     <>
@@ -105,7 +106,7 @@ export function ProductCta({
         target={isTel ? undefined : '_blank'}
         rel={isTel ? undefined : 'noopener noreferrer'}
         onClick={onClick}
-        className={`flex w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border border-ink bg-ink font-medium tracking-[.3px] text-bg transition-opacity hover:opacity-90 ${sizeCls}`}
+        className={`flex w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border border-ink bg-ink font-medium text-bg transition-opacity hover:opacity-90 ${sizeCls}`}
       >
         {LABEL[cta.kind]}
         {size === 'lg' && <span aria-hidden>→</span>}

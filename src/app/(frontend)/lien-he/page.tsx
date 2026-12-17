@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Phone } from 'lucide-react'
 import { getSiteSettings } from '@/lib/queries'
 import { SITE_NAME } from '@/lib/site'
@@ -31,13 +32,24 @@ export default async function ContactPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10 md:px-9">
+      {/* Lối tắt nổi bật đầu trang: quay về danh sách sản phẩm (trang chủ) */}
+      <div className="mb-8 flex flex-col gap-3 rounded-lg bg-accent px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-ink">
+          Khám phá các sản phẩm của {SITE_NAME}
+        </p>
+        <Link
+          href="/"
+          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-pill bg-ink px-6 py-3 text-sm font-medium tracking-[.3px] text-bg transition-opacity hover:opacity-90"
+        >
+          Xem danh sách sản phẩm <span aria-hidden>→</span>
+        </Link>
+      </div>
+
       <h1 className="font-heading text-2xl font-medium tracking-[2px] md:text-3xl">
         Liên hệ
       </h1>
       <p className="mt-3 text-sm text-ink-soft">
-        Bạn cần tư vấn về sản phẩm về các vấn đề da? Liên hệ với {SITE_NAME} qua
-        Facebook, tra từ khóa &lsquo;{SITE_NAME}&rsquo; hoặc &lsquo;Drug Store
-        Solution&rsquo;. Hoặc các kênh liên hệ dưới đây
+        {`Bạn cần tư vấn về sản phẩm về các vấn đề da? Liên hệ với ${SITE_NAME} qua Facebook, tra từ khóa ‘${SITE_NAME}’ hoặc ‘Drug Store Solution’. Hoặc các kênh liên hệ dưới đây`}
       </p>
 
       {/* Hotline */}
