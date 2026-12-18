@@ -5,13 +5,15 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   type MouseEvent,
   type ReactNode,
 } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { catalogUrl, matchesSearch } from '@/lib/catalog'
+import { CATALOG_SEARCH_EVENT, catalogUrl, matchesSearch } from '@/lib/catalog'
 import { SITE_NAME } from '@/lib/site'
+import { ALL_CATEGORY, LIST_ALL, LIST_SEARCH, trackAttrs } from '@/lib/tracking'
 
 export type CatalogEntry = {
   key: string
@@ -75,6 +77,13 @@ export function ProductCatalog({
     setFilter((prev) => (prev.category === next.category && prev.q === next.q ? prev : next))
   }, [])
 
+  // Gõ ô tìm kiếm ở header → lọc ngay (URL ?q= được cập nhật sau, xem SearchBox).
+  useEffect(() => {
+    const onSearch = (e: Event) => onUrlChange({ category: '', q: (e as CustomEvent<string>).detail })
+    window.addEventListener(CATALOG_SEARCH_EVENT, onSearch)
+    return () => window.removeEventListener(CATALOG_SEARCH_EVENT, onSearch)
+  }, [onUrlChange])
+
   const { category, q } = filter
   const activeCat = categories.find((c) => c.slug === category)
 
@@ -85,11 +94,11 @@ export function ProductCatalog({
   const heading = q ? `Kết quả tìm kiếm: “${q}”` : activeCat ? activeCat.name : 'Tất cả sản phẩm'
 
   // Tên tab trình duyệt theo bộ lọc (vd "Da mụn | DSS Lab"); bỏ qua khi popup SP đang mở.
-  const title = q
-    ? `Tìm kiếm: ${q} | ${SITE_NAME}`
-    : activeCat
-      ? `${activeCat.name} | ${SITE_NAME}`
-      : defaultTitle
+  const titleFor = (f: Filter) => {
+    const cat = categories.find((c) => c.slug === f.category)
+    return f.q ? `Tìm kiếm: ${f.q} | ${SITE_NAME}` : cat ? `${cat.name} | ${SITE_NAME}` : defaultTitle
+  }
+  const title = titleFor(filter)
   useEffect(() => {
     if (pathname === '/' && document.title !== title) document.title = title
   }, [pathname, title])
@@ -100,8 +109,26 @@ export function ProductCatalog({
     e.preventDefault()
     const next = { category: slug, q: '' }
     setFilter(next)
+    // Đổi tên tab TRƯỚC khi đổi URL để lượt xem trang GA4 (ghi khi URL đổi) có đúng tiêu đề.
+    document.title = titleFor(next)
     window.history.pushState(null, '', catalogUrl(next))
   }
+
+  // data-list-name / data-index (vị trí từ 1 trong danh sách ĐANG HIỆN) cho sự kiện select_item.
+  // Thẻ SP render trên server nên gắn trực tiếp vào DOM mỗi khi bộ lọc đổi.
+  const listName = q ? LIST_SEARCH : activeCat ? activeCat.name : LIST_ALL
+  const gridRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    let index = 0
+    for (const wrap of Array.from(gridRef.current?.children ?? [])) {
+      if (wrap.classList.contains('hidden')) continue
+      index++
+      wrap.querySelectorAll<HTMLElement>('[data-track="select_item"]').forEach((el) => {
+        el.dataset.listName = listName
+        el.dataset.index = String(index)
+      })
+    }
+  }, [listName, category, q])
 
   let emptyMessage = 'Chưa có sản phẩm nào.'
   if (q) emptyMessage = `Không tìm thấy sản phẩm nào cho “${q}”.`
@@ -119,6 +146,7 @@ export function ProductCatalog({
           href="/"
           onClick={select('')}
           aria-current={!category && !q ? 'true' : undefined}
+          {...trackAttrs({ event: 'filter_category', location: 'filter_bar', category: ALL_CATEGORY })}
           className={chipClass(!category && !q)}
         >
           Tất cả
@@ -131,6 +159,7 @@ export function ProductCatalog({
               href={catalogUrl({ category: c.slug })}
               onClick={select(c.slug)}
               aria-current={active ? 'true' : undefined}
+              {...trackAttrs({ event: 'filter_category', location: 'filter_bar', category: c.slug })}
               className={chipClass(active)}
             >
               {c.name}
@@ -158,7 +187,7 @@ export function ProductCatalog({
         )}
 
         {/* Thẻ SP render sẵn hết; SP không khớp chỉ bị ẩn (ảnh của SP ẩn không tải). */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <div ref={gridRef} className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {entries.map((e) => (
             <div key={e.key} className={isVisible(e) ? 'contents' : 'hidden'}>
               {e.card}

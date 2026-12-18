@@ -3,7 +3,7 @@ import type { SiteSetting } from '@/payload-types'
 import { NAV_LINKS } from './nav-links'
 import { externalHref } from '@/lib/format'
 import { SITE_NAME } from '@/lib/site'
-import { trackAttrs, type TrackChannel } from '@/lib/tracking'
+import { socialTrackEvent, trackAttrs, type TrackPlatform } from '@/lib/tracking'
 
 export function Footer({ settings }: { settings: SiteSetting }) {
   const social = settings.social || {}
@@ -15,7 +15,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
       { key: 'zalo', label: 'Zalo', href: externalHref(social.zalo) },
       { key: 'shopee', label: 'Shopee', href: externalHref(social.shopee) },
       { key: 'youtube', label: 'YouTube', href: externalHref(social.youtube) },
-    ] satisfies { key: TrackChannel; label: string; href?: string | null }[]
+    ] satisfies { key: TrackPlatform; label: string; href?: string | null }[]
   ).filter((s) => s.href)
 
   const year = new Date().getFullYear()
@@ -41,7 +41,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
                 Hotline:{' '}
                 <a
                   href={`tel:${settings.hotline}`}
-                  {...trackAttrs('call', 'footer')}
+                  {...trackAttrs({ event: 'contact_click', platform: 'call', location: 'footer' })}
                   className="text-ink"
                 >
                   {settings.hotline}
@@ -82,7 +82,11 @@ export function Footer({ settings }: { settings: SiteSetting }) {
                       href={s.href as string}
                       target="_blank"
                       rel="noopener noreferrer"
-                      {...trackAttrs(s.key, 'footer')}
+                      {...trackAttrs({
+                        event: socialTrackEvent(s.key),
+                        platform: s.key,
+                        location: 'footer',
+                      })}
                       className="text-sm text-ink-soft transition-colors hover:text-ink"
                     >
                       {s.label}

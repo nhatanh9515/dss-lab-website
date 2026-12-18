@@ -2,31 +2,36 @@
 
 import { useState } from 'react'
 import { RichTextBlock, richTextClass } from '@/components/RichTextBlock'
+import { trackAttrs, type TrackTab } from '@/lib/tracking'
 
 type Tab = {
-  key: string
+  key: TrackTab
   label: string
   richText?: unknown
   text?: string | null
 }
 
 export function ProductTabs({
+  product,
   benefits,
   ingredients,
   howToUse,
   cautions,
 }: {
+  /** SP đang xem — gắn data-product-id/name cho sự kiện product_tab_click */
+  product: { id: string; name: string }
   benefits?: unknown
   ingredients?: string | null
   howToUse?: unknown
   cautions?: unknown
 }) {
-  const tabs: Tab[] = [
-    { key: 'benefits', label: 'Công dụng', richText: benefits },
-    { key: 'ingredients', label: 'Thành phần INCI', text: ingredients },
-    { key: 'howToUse', label: 'HDSD', richText: howToUse },
-    { key: 'cautions', label: 'Lưu ý', richText: cautions },
-  ].filter((t) => (t.richText && typeof t.richText === 'object') || t.text)
+  const allTabs: Tab[] = [
+    { key: 'cong-dung', label: 'Công dụng', richText: benefits },
+    { key: 'thanh-phan-inci', label: 'Thành phần INCI', text: ingredients },
+    { key: 'hdsd', label: 'HDSD', richText: howToUse },
+    { key: 'luu-y', label: 'Lưu ý', richText: cautions },
+  ]
+  const tabs = allTabs.filter((t) => (t.richText && typeof t.richText === 'object') || t.text)
 
   const [active, setActive] = useState(0)
 
@@ -45,6 +50,12 @@ export function ProductTabs({
             key={t.key}
             type="button"
             onClick={() => setActive(i)}
+            {...trackAttrs({
+              event: 'product_tab_click',
+              location: 'product_detail',
+              tab: t.key,
+              product: { id: product.id, name: product.name },
+            })}
             className={`whitespace-nowrap px-3 py-3 text-[13px] font-medium tracking-[1px] transition-colors md:px-4 ${
               i === active
                 ? 'border-b-2 border-ink text-ink'

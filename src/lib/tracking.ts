@@ -1,82 +1,130 @@
 /**
- * Đo lường qua Google Tag Manager (GTM).
+ * Đo lường qua Google Tag Manager (GTM-T6L5TD3N). GA4 / Clarity / Meta Pixel / TikTok Pixel
+ * đều cấu hình trong GTM — code KHÔNG cài gtag/pixel/script đo lường nào.
  *
- * Code CHỈ đẩy sự kiện vào `window.dataLayer`; GTM nhận rồi chuyển tiếp sang GA4 / Meta Pixel /
- * TikTok Pixel… (cấu hình trong tagmanager.google.com, không sửa code). Không gắn GA4/Pixel
- * trực tiếp trong code nữa để tránh đếm trùng.
+ * Code chỉ làm 2 việc (theo spec tracking "cách B" của PM, 18/12/2026):
+ *  1. Gắn thuộc tính data-* lên đúng thẻ <a>/<button> khách bấm (trackAttrs bên dưới).
+ *     GTM tự tìm phần tử [data-track] gần nhất khi có cú bấm.
+ *  2. Push dataLayer `view_item` khi khách xem sản phẩm (components/analytics/TrackViewItem).
  *
- * Sự kiện bấm nút: click_<channel> kèm
- *   - channel       kênh (shopee / zalo / facebook / call…)
- *   - placement     vị trí bấm (card / popup / detail / floating / menu / footer / contact_page)
- *   - product_slug  slug sản phẩm (trống nếu nút không gắn với sản phẩm)
- *   - link_url      link đích (phân biệt Messenger m.me với trang Facebook…)
- * Sự kiện tìm kiếm: search kèm search_term (tên chuẩn của GA4).
+ * GTM khớp CHÍNH XÁC chuỗi → chỉ dùng các giá trị trong các type dưới đây.
+ * Muốn thêm/đổi giá trị: báo PM để cấu hình lại GTM trước.
  */
+import type { Product } from '@/payload-types'
 
-export type TrackChannel =
+export type TrackEvent =
+  | 'select_item' // bấm xem chi tiết SP (ảnh / tên / nút "Chi tiết")
+  | 'buy_click' // bấm mua trên sàn (Shopee, TikTok Shop)
+  | 'contact_click' // bấm liên hệ (Messenger, Zalo, gọi điện)
+  | 'social_click' // bấm sang trang mạng xã hội / gian hàng
+  | 'product_tab_click' // bấm tab Công dụng / INCI / HDSD / Lưu ý
+  | 'filter_category' // bấm nút lọc loại da
+
+export type TrackPlatform =
   | 'shopee'
-  | 'tiktok'
+  | 'messenger'
   | 'zalo'
   | 'facebook'
-  | 'call'
+  | 'tiktok'
+  // Ngoài bảng spec — chỉ xuất hiện nếu shop điền Instagram/YouTube/hotline trong CMS
+  // (hiện web không hiển thị các nút này).
   | 'instagram'
   | 'youtube'
+  | 'call'
 
-export type TrackPlacement =
-  | 'card' // thẻ sản phẩm trong danh sách
-  | 'popup' // popup xem nhanh sản phẩm
-  | 'detail' // trang chi tiết sản phẩm
-  | 'floating' // nút nổi góc phải
-  | 'menu' // menu mobile
+export type TrackLocation =
+  | 'product_card'
+  | 'related_products'
+  | 'product_detail' // trang chi tiết SP và popup xem nhanh SP (cùng URL /san-pham/<slug>)
+  | 'header'
   | 'footer'
-  | 'contact_page' // trang /lien-he
+  | 'floating_button'
+  | 'contact_page'
+  | 'filter_bar'
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[]
+/** data-tab của 4 tab trang chi tiết. */
+export type TrackTab = 'cong-dung' | 'thanh-phan-inci' | 'hdsd' | 'luu-y'
+
+/** Giá trị data-category của nút "Tất cả". */
+export const ALL_CATEGORY = 'tat-ca'
+
+/** list-name khi không lọc / khối SP liên quan / đang tìm kiếm. */
+export const LIST_ALL = 'Tất cả sản phẩm'
+export const LIST_RELATED = 'Sản phẩm liên quan'
+export const LIST_SEARCH = 'Kết quả tìm kiếm'
+
+export type TrackProduct = {
+  /** slug — trùng /san-pham/<slug> */
+  id: string
+  name: string
+  /** slug danh mục chính — trùng ?category= */
+  category?: string
+  /** số nguyên VND */
+  price?: number | null
+}
+
+export const toTrackProduct = (p: Product): TrackProduct => ({
+  id: p.slug ?? '',
+  name: p.title,
+  category:
+    (typeof p.category === 'object' && p.category ? p.category.slug : undefined) ?? undefined,
+  price: p.price,
+})
+
+export function trackAttrs(opts: {
+  event: TrackEvent
+  location: TrackLocation
+  platform?: TrackPlatform
+  product?: TrackProduct
+  listName?: string
+  index?: number
+  tab?: TrackTab
+  category?: string
+}): Record<string, string> {
+  const a: Record<string, string> = {
+    'data-track': opts.event,
+    'data-location': opts.location,
+  }
+  if (opts.platform) a['data-platform'] = opts.platform
+  if (opts.product) {
+    a['data-product-id'] = opts.product.id
+    a['data-product-name'] = opts.product.name
+    if (opts.product.category) a['data-product-category'] = opts.product.category
+    if (opts.product.price != null) a['data-product-price'] = String(Math.round(opts.product.price))
+  }
+  if (opts.listName) a['data-list-name'] = opts.listName
+  if (opts.index != null) a['data-index'] = String(opts.index)
+  if (opts.tab) a['data-tab'] = opts.tab
+  if (opts.category) a['data-category'] = opts.category
+  return a
+}
+
+/** Link mạng xã hội: Zalo là kênh liên hệ (contact_click), còn lại là social_click. */
+export const socialTrackEvent = (platform: TrackPlatform): TrackEvent =>
+  platform === 'zalo' || platform === 'messenger' || platform === 'call'
+    ? 'contact_click'
+    : 'social_click'
+
+// ---------------------------------------------------------------------------
+// SP đang xem (trang chi tiết / popup) — để nút liên hệ nổi gắn kèm id + tên SP.
+// TrackViewItem đăng ký khi hiện, gỡ khi đóng; dạng ngăn xếp vì popup có thể mở đè trang chi tiết.
+// ---------------------------------------------------------------------------
+let viewed: TrackProduct[] = []
+const listeners = new Set<() => void>()
+const emit = () => listeners.forEach((l) => l())
+
+export const registerViewedProduct = (p: TrackProduct) => {
+  viewed = [...viewed, p]
+  emit()
+  return () => {
+    viewed = viewed.filter((x) => x !== p)
+    emit()
   }
 }
-
-const push = (data: { event: string } & Record<string, unknown>) => {
-  if (typeof window === 'undefined') return
-  ;(window.dataLayer ||= []).push(data)
+export const subscribeViewedProduct = (cb: () => void) => {
+  listeners.add(cb)
+  return () => {
+    listeners.delete(cb)
+  }
 }
-
-/** Slug sản phẩm đang xem (trang chi tiết hoặc popup), dùng cho nút không nằm trong thẻ SP. */
-export const productSlugFromPath = (pathname: string): string | undefined =>
-  pathname.match(/^\/san-pham\/([^/?#]+)/)?.[1]
-
-export const trackClick = ({
-  channel,
-  placement,
-  productSlug,
-  url,
-}: {
-  channel: TrackChannel
-  placement: TrackPlacement
-  productSlug?: string
-  url?: string
-}) => {
-  // GTM giữ lại giá trị của lần push trước → luôn ghi đủ mọi khoá (undefined = xoá)
-  // để nút không gắn SP không bị "dính" product_slug của lần bấm trước.
-  push({
-    event: `click_${channel}`,
-    channel,
-    placement,
-    product_slug: productSlug || undefined,
-    link_url: url || undefined,
-  })
-}
-
-export const trackSearch = (term: string) => {
-  push({ event: 'search', search_term: term })
-}
-
-/**
- * Cho link trong server component (footer, trang Liên hệ): gắn thuộc tính này lên thẻ <a>,
- * <ClickTracker/> trong layout sẽ bắt cú bấm và gọi trackClick.
- */
-export const trackAttrs = (channel: TrackChannel, placement: TrackPlacement) => ({
-  'data-track': channel,
-  'data-track-placement': placement,
-})
+export const getViewedProduct = (): TrackProduct | undefined => viewed[viewed.length - 1]

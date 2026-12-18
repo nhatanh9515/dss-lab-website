@@ -1,15 +1,19 @@
 'use client'
 
-import type { ComponentType } from 'react'
-import { usePathname } from 'next/navigation'
+import { useSyncExternalStore, type ComponentType } from 'react'
 import { Phone, Facebook } from 'lucide-react'
 import { ZaloIcon } from '@/components/icons/ZaloIcon'
 import type { SiteSetting } from '@/payload-types'
-import { productSlugFromPath, trackClick, type TrackChannel } from '@/lib/tracking'
+import {
+  getViewedProduct,
+  subscribeViewedProduct,
+  trackAttrs,
+  type TrackPlatform,
+} from '@/lib/tracking'
 import { externalHref } from '@/lib/format'
 
 type Item = {
-  channel: TrackChannel
+  platform: TrackPlatform
   href: string
   label: string
   icon: ComponentType<{ size?: number }>
@@ -33,15 +37,15 @@ export function FloatingContact({
   fallbackHotline?: string | null
 }) {
   const c = config || {}
-  // Đang xem SP (trang chi tiết / popup) → ghi kèm slug SP để biết khách hỏi về SP nào.
-  const productSlug = productSlugFromPath(usePathname())
+  // Đang xem SP (trang chi tiết) → gắn kèm id + tên SP để biết khách hỏi về SP nào.
+  const viewed = useSyncExternalStore(subscribeViewedProduct, getViewedProduct, () => undefined)
 
   const items: Item[] = []
 
   const messengerUrl = externalHref(c.messengerUrl)
   if (c.messengerEnabled && messengerUrl) {
     items.push({
-      channel: 'facebook',
+      platform: 'messenger',
       href: messengerUrl,
       label: 'Messenger',
       icon: Facebook,
@@ -51,7 +55,7 @@ export function FloatingContact({
   const zaloUrl = externalHref(c.zaloUrl || fallbackZalo)
   if ((c.zaloEnabled ?? true) && zaloUrl) {
     items.push({
-      channel: 'zalo',
+      platform: 'zalo',
       href: zaloUrl,
       label: 'Zalo',
       icon: ZaloIcon,
@@ -63,7 +67,7 @@ export function FloatingContact({
   const phone = c.callPhone || fallbackHotline
   if ((c.callEnabled ?? true) && phone) {
     items.push({
-      channel: 'call',
+      platform: 'call',
       href: `tel:${phone}`,
       label: 'Gọi điện',
       icon: Phone,
@@ -79,15 +83,18 @@ export function FloatingContact({
         const Icon = item.icon
         return (
           <a
-            key={item.channel}
+            key={item.platform}
             href={item.href}
             target={item.isTel ? undefined : '_blank'}
             rel={item.isTel ? undefined : 'noopener noreferrer'}
             aria-label={item.label}
             title={item.label}
-            onClick={() =>
-              trackClick({ channel: item.channel, placement: 'floating', productSlug, url: item.href })
-            }
+            {...trackAttrs({
+              event: 'contact_click',
+              platform: item.platform,
+              location: 'floating_button',
+              product: viewed ? { id: viewed.id, name: viewed.name } : undefined,
+            })}
             className={`grid h-12 w-12 place-items-center rounded-full shadow-md transition-transform hover:scale-105 ${
               item.accent
                 ? 'bg-accent text-ink'

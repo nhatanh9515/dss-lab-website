@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import type { ProductCtaTarget } from '@/lib/contact'
-import { trackClick, type TrackChannel } from '@/lib/tracking'
+import {
+  trackAttrs,
+  type TrackLocation,
+  type TrackPlatform,
+  type TrackProduct,
+} from '@/lib/tracking'
 import { formatPrice } from '@/lib/format'
 import { CARD_BTN_SIZE } from './card-button'
 
@@ -19,10 +24,10 @@ const CHAT_APP: Partial<Record<ProductCtaTarget['kind'], string>> = {
   zalo: 'Zalo',
 }
 
-/** Kênh CTA → kênh analytics (event click_*). */
-const TRACK_CHANNEL: Record<ProductCtaTarget['kind'], TrackChannel> = {
+/** Kênh CTA → data-platform (GTM). Shopee là mua (buy_click), còn lại là liên hệ (contact_click). */
+const TRACK_PLATFORM: Record<ProductCtaTarget['kind'], TrackPlatform> = {
   shopee: 'shopee',
-  messenger: 'facebook',
+  messenger: 'messenger',
   zalo: 'zalo',
   call: 'call',
 }
@@ -61,19 +66,15 @@ const copyText = (text: string) => {
 
 export function ProductCta({
   cta,
-  slug,
-  title,
-  price,
+  product,
   size = 'sm',
-  placement,
+  location,
 }: {
   cta: ProductCtaTarget
-  slug: string
-  title: string
-  price: number
+  product: TrackProduct
   size?: 'sm' | 'lg'
-  /** Vị trí nút — gửi kèm sự kiện đo lường. */
-  placement: 'card' | 'popup'
+  /** Vị trí nút — gắn vào data-location cho GTM. */
+  location: TrackLocation
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -86,11 +87,10 @@ export function ProductCta({
   const chatApp = CHAT_APP[cta.kind]
 
   const onClick = () => {
-    trackClick({ channel: TRACK_CHANNEL[cta.kind], placement, productSlug: slug, url: cta.href })
     if (chatApp) {
-      const url = `${window.location.origin}/san-pham/${slug}`
+      const url = `${window.location.origin}/san-pham/${product.id}`
       copyText(
-        `Chào shop, mình muốn mua sản phẩm này:\n${title} – ${formatPrice(price)}\n${url}`,
+        `Chào shop, mình muốn mua sản phẩm này:\n${product.name} – ${formatPrice(product.price ?? 0)}\n${url}`,
       )
       setCopied(true)
     }
@@ -109,6 +109,12 @@ export function ProductCta({
         target={isTel ? undefined : '_blank'}
         rel={isTel ? undefined : 'noopener noreferrer'}
         onClick={onClick}
+        {...trackAttrs({
+          event: cta.kind === 'shopee' ? 'buy_click' : 'contact_click',
+          platform: TRACK_PLATFORM[cta.kind],
+          location,
+          product,
+        })}
         className={`flex w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border border-ink bg-ink font-medium text-bg transition-opacity hover:opacity-90 ${sizeCls}`}
       >
         {LABEL[cta.kind]}

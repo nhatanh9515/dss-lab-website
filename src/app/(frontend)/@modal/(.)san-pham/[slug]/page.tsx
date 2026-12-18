@@ -3,6 +3,8 @@ import { getShopContact, resolveCta } from '@/lib/contact'
 import { ProductModal } from '@/components/product/ProductModal'
 import { ProductQuickView } from '@/components/product/ProductQuickView'
 import { ProductCta } from '@/components/product/ProductCta'
+import { TrackViewItem } from '@/components/analytics/TrackViewItem'
+import { toTrackProduct } from '@/lib/tracking'
 
 /**
  * POPUP sản phẩm (Next.js "intercepting route").
@@ -39,23 +41,18 @@ export default async function ProductModalPage({
   }
 
   const cta = resolveCta(product, getShopContact(settings))
+  const tp = toTrackProduct(product)
 
   return (
     <ProductModal
       title={product.title}
       footer={
         cta ? (
-          <ProductCta
-            cta={cta}
-            slug={product.slug!}
-            title={product.title}
-            price={product.price}
-            size="lg"
-            placement="popup"
-          />
+          <ProductCta cta={cta} product={tp} size="lg" location="product_detail" />
         ) : undefined
       }
     >
+      <TrackViewItem product={tp} />
       <ProductQuickView product={product} />
     </ProductModal>
   )

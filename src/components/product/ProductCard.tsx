@@ -6,6 +6,7 @@ import { resolveCta, type ShopContact } from '@/lib/contact'
 import { Price } from './Price'
 import { ProductCta } from './ProductCta'
 import { CARD_BTN_SIZE } from './card-button'
+import { toTrackProduct, trackAttrs } from '@/lib/tracking'
 
 /**
  * Thẻ sản phẩm. Bấm vào ảnh/tên/"Chi tiết" → mở popup (route chặn ở @modal),
@@ -15,19 +16,30 @@ import { CARD_BTN_SIZE } from './card-button'
 export function ProductCard({
   product,
   shop,
+  location = 'product_card',
+  listName,
+  index,
 }: {
   product: Product
   shop: ShopContact
+  /** data-location: danh sách chính hoặc khối SP liên quan */
+  location?: 'product_card' | 'related_products'
+  /** data-list-name / data-index (vị trí từ 1). Ở trang chủ để trống — ProductCatalog tự gắn
+   *  theo bộ lọc đang chọn ngay trên trình duyệt. */
+  listName?: string
+  index?: number
 }) {
   const href = `/san-pham/${product.slug}`
   const firstImage = product.images?.[0]?.image
   const imageUrl = getImageUrl(firstImage, 'card')
   const shortDesc = richTextToPlain(product.description)
   const cta = resolveCta(product, shop)
+  const tp = toTrackProduct(product)
+  const selectAttrs = trackAttrs({ event: 'select_item', location, product: tp, listName, index })
 
   return (
     <div className="group flex flex-col gap-2 rounded-lg border border-line p-2 transition-shadow hover:shadow-sm md:p-3">
-      <Link href={href} scroll={false} className="flex flex-col gap-2">
+      <Link href={href} scroll={false} {...selectAttrs} className="flex flex-col gap-2">
         <div className="relative aspect-square overflow-hidden rounded bg-surface">
           {imageUrl ? (
             <Image
@@ -70,18 +82,13 @@ export function ProductCard({
             href={href}
             scroll={false}
             aria-label={`Xem chi tiết ${product.title}`}
+            {...selectAttrs}
             className={`flex min-w-0 items-center justify-center whitespace-nowrap rounded-pill border border-ink font-medium text-ink transition-colors hover:bg-surface ${CARD_BTN_SIZE}`}
           >
             Chi tiết
           </Link>
           {cta && (
-            <ProductCta
-              cta={cta}
-              slug={product.slug!}
-              title={product.title}
-              price={product.price}
-              placement="card"
-            />
+            <ProductCta cta={cta} product={tp} location={location} />
           )}
         </div>
       </div>

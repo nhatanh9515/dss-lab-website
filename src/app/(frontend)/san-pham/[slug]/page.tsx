@@ -5,7 +5,11 @@ import {
   getProductBySlug,
   getRelatedProducts,
   getPublishedProductSlugs,
+  getSiteSettings,
 } from '@/lib/queries'
+import { getShopContact, resolveCta } from '@/lib/contact'
+import { toTrackProduct } from '@/lib/tracking'
+import { TrackViewItem } from '@/components/analytics/TrackViewItem'
 import { getImageUrl, getImageAlt } from '@/lib/format'
 import { Gallery, type GalleryImage } from '@/components/product/Gallery'
 import { Price } from '@/components/product/Price'
@@ -73,7 +77,12 @@ export default async function ProductDetailPage({ params }: Params) {
   const product = await getProductBySlug(slug)
   if (!product) notFound()
 
-  const related = await getRelatedProducts(product, 4)
+  const [related, settings] = await Promise.all([
+    getRelatedProducts(product, 4),
+    getSiteSettings(),
+  ])
+  const cta = resolveCta(product, getShopContact(settings))
+  const tp = toTrackProduct(product)
 
   const galleryImages = (product.images || [])
     .map((it): GalleryImage | null => {
@@ -96,6 +105,7 @@ export default async function ProductDetailPage({ params }: Params) {
     <main className="mx-auto max-w-content px-4 py-5 md:px-9 md:py-7">
       <ProductJsonLd product={product} />
       <BreadcrumbJsonLd items={crumbs} />
+      <TrackViewItem product={tp} />
       {/* Breadcrumb */}
       <nav className="mb-4 text-xs text-muted-2">
         <Link href="/" className="hover:text-ink">
@@ -146,14 +156,16 @@ export default async function ProductDetailPage({ params }: Params) {
           <div className="mt-1">
             <BuyButtons
               links={product.links}
-              slug={product.slug!}
+              product={tp}
               isOutOfStock={isOutOfStock}
+              cta={cta}
             />
           </div>
 
           {/* Tabs */}
           <div className="mt-3">
             <ProductTabs
+              product={tp}
               benefits={product.benefits}
               ingredients={product.ingredients}
               howToUse={product.howToUse}

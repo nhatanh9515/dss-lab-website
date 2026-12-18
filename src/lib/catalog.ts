@@ -28,3 +28,10 @@ export const catalogUrl = ({ category, q }: { category?: string; q?: string }): 
   const qs = params.toString()
   return qs ? `/?${qs}` : '/'
 }
+
+/**
+ * Ô tìm kiếm (header) báo cho danh sách trang chủ lọc NGAY khi gõ, còn URL ?q= chỉ đổi khi
+ * khách ngừng gõ / Enter / rời ô — để GA4 (tự đọc ?q= khi URL đổi) ghi 1 lượt tìm "kem"
+ * thay vì "k", "ke", "kem".
+ */
+export const CATALOG_SEARCH_EVENT = 'dss:catalog-search'

@@ -107,7 +107,8 @@ SiteSettings (global): logo, hotline, các link social, SEO mặc định, banne
   ở mọi nơi — thẻ SP, popup, trang chi tiết. stockStatus vẫn dùng ngầm: hết hàng → ẩn nút mua trên sàn,
   CTA chuyển sang "Liên hệ mua"; JSON-LD availability giữ cho SEO. Component StockBadge giữ lại, chưa dùng.)
 - Ngôn ngữ giao diện: tiếng Việt.
-- Mọi nút mua hàng phải bắn GA4 event: click_shopee / click_tiktok / click_zalo / click_facebook / click_call, kèm product slug.
+- Mọi nút bấm mua/liên hệ/xem SP phải có thuộc tính data-* đo lường (trackAttrs trong src/lib/tracking.ts) theo spec tracking
+  của PM (2026-12-18) — xem mục ĐO LƯỜNG ở Sprint 6. (Bỏ cách cũ: event click_* push dataLayer.)
 - Sau mỗi tính năng: chạy `npm run build`, tự sửa hết lỗi, rồi git commit với message rõ ràng.
 - Không tự cài thêm thư viện lớn nếu chưa hỏi tôi.
 - Tôi là PM không biết code. Giải thích ngắn gọn bằng tiếng Việt, luôn nói rõ tôi cần tự tay làm gì (tạo tài khoản, lấy API key, dán biến môi trường...).
@@ -209,14 +210,24 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
   và chuyển ngược về đó khi bấm logo/menu "Sản phẩm" → đừng chuyển sang static nếu chưa xử lý được lỗi này.
   Đã xoá ProductList + ProductCardSkeleton (không còn dùng).
 - LƯU Ý JSX: viết `{SITE_NAME} qua` cuối dòng bị mất dấu cách khi build → câu có biến thì gộp thành 1 template string.
-- ĐO LƯỜNG = GOOGLE TAG MANAGER (container GTM-T6L5TD3N, gắn trong components/analytics/Analytics.tsx qua
-  @next/third-parties GoogleTagManager; CHỈ nạp khi VERCEL_ENV=production, test local đặt NEXT_PUBLIC_GTM_ID).
-  KHÔNG gắn GA4 / Meta Pixel trực tiếp trong code nữa (đã xoá MetaPixel.tsx, lib/gtag.ts) — cấu hình trong GTM, tránh đếm trùng.
-  Code chỉ đẩy sự kiện vào window.dataLayer (src/lib/tracking.ts):
-  click_<channel> {channel, placement, product_slug, link_url}; channel: shopee/tiktok/zalo/facebook/call/instagram/youtube;
-  placement: card/popup/detail/floating/menu/footer/contact_page. Messenger vẫn là click_facebook (phân biệt bằng link_url m.me).
-  Nút nổi tự lấy product_slug từ URL /san-pham/<slug> (popup/chi tiết). Luôn push đủ khoá (undefined = xoá) vì GTM nhớ giá trị cũ.
-  search {search_term}: ghi sau 1.5s ngừng gõ hoặc khi Enter, ≥2 ký tự, không ghi trùng.
-  Link trong server component (footer, /lien-he) gắn {...trackAttrs(channel, placement)} → ClickTracker (layout) bắt cú bấm.
-  CHƯA LÀM: GA4 trong GTM (chờ PM gửi mã G-…) → soạn file import container; lưu ý bộ lọc/tìm kiếm đổi URL bằng
-  pushState/replaceState → GA4 "page changes based on browser history" có thể đếm page_view ảo, cần xử lý khi cấu hình.
+- ĐO LƯỜNG = GOOGLE TAG MANAGER (container GTM-T6L5TD3N, components/analytics/Analytics.tsx qua @next/third-parties;
+  CHỈ nạp khi VERCEL_ENV=production, test local đặt NEXT_PUBLIC_GTM_ID). GA4/Clarity/Meta & TikTok Pixel cấu hình TRONG GTM —
+  code KHÔNG cài gtag/pixel/script nào. Theo spec tracking "cách B" của PM (18/12/2026), code chỉ làm 2 việc:
+  1) Gắn data-* lên chính thẻ <a>/<button> (helper trackAttrs, src/lib/tracking.ts). GTM khớp CHÍNH XÁC chuỗi:
+     data-track ∈ select_item | buy_click | contact_click | social_click | product_tab_click | filter_category;
+     data-location ∈ product_card | related_products | product_detail (cả popup) | header | footer | floating_button |
+     contact_page | filter_bar; data-platform shopee|messenger|zalo|facebook|tiktok (+instagram/youtube/call nếu CMS bật);
+     data-product-id(slug)/-name/-category(slug DM)/-price(số nguyên); data-tab cong-dung|thanh-phan-inci|hdsd|luu-y;
+     data-category = slug DM hoặc tat-ca. KHÔNG lồng 2 phần tử [data-track]. Đổi/thêm giá trị → báo PM sửa GTM trước.
+     select_item ở trang chủ: data-list-name ("Tất cả sản phẩm" / tên DM / "Kết quả tìm kiếm") + data-index (từ 1, theo
+     SP đang hiện) do ProductCatalog gắn thẳng vào DOM mỗi khi lọc (thẻ SP là server component). SP liên quan: list
+     "Sản phẩm liên quan". Nút nổi: kèm id+tên SP đang xem (TrackViewItem đăng ký vào store trong tracking.ts).
+  2) Push dataLayer view_item (ecommerce GA4, kèm {ecommerce:null} trước) — components/analytics/TrackViewItem, đặt ở
+     trang chi tiết VÀ popup; chạy lại khi slug đổi; đợi 'gtm.js' vào dataLayer rồi mới push. KHÔNG push page_view.
+  - Link mua bị Next <Link>/chip lọc gọi preventDefault → trigger GTM phải là "All Elements"/closest, không dùng "Just Links"
+    có Check Validation.
+  - Tìm kiếm: GA4 tự đọc ?q= khi URL đổi → ô tìm kiếm lọc NGAY qua CATALOG_SEARCH_EVENT (src/lib/catalog.ts) nhưng chỉ ghi
+    ?q= lên URL khi ngừng gõ 1s / Enter / rời ô (tránh ghi "k","ke","kem"). Tham số là q (spec PM ghi nhầm là search).
+  - Trang chi tiết SP không bán Shopee (hoặc hết hàng) có nút "Liên hệ mua" (ProductCta, Messenger ?ref=slug) trong BuyButtons.
+  - Trang /lien-he có thêm ô Messenger (floatingContact.messengerUrl).
+  - CHƯA LÀM (chờ PM): thông báo thu thập dữ liệu/cookie theo NĐ 13/2023 — cần câu chữ pháp lý duyệt + trang chính sách.
