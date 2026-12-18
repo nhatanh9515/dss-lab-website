@@ -80,6 +80,7 @@ export function ProductCard({
               slug={product.slug!}
               title={product.title}
               price={product.price}
+              placement="card"
             />
           )}
         </div>

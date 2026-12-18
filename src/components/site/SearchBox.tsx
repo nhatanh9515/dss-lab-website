@@ -1,9 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Search } from 'lucide-react'
 import { catalogUrl } from '@/lib/catalog'
+import { trackSearch } from '@/lib/tracking'
+
+/** Gõ xong (ngừng gõ) bao lâu thì mới ghi 1 lượt tìm kiếm — tránh ghi từng chữ cái. */
+const SEARCH_TRACK_DELAY = 1500
 
 /**
  * Ô tìm kiếm ở header.
@@ -23,6 +27,18 @@ export function SearchBox({
   const urlQ = searchParams.get('q') ?? ''
   const [value, setValue] = useState(urlQ)
   const onHome = pathname === '/'
+  const trackTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const lastTracked = useRef('')
+
+  const flushTrack = (term: string) => {
+    clearTimeout(trackTimer.current)
+    const t = term.trim()
+    if (t.length < 2 || t === lastTracked.current) return
+    lastTracked.current = t
+    trackSearch(t)
+  }
+
+  useEffect(() => () => clearTimeout(trackTimer.current), [])
 
   // URL đổi từ nơi khác (bấm chip danh mục, Back, ô tìm kiếm còn lại) → cập nhật chữ trong ô.
   useEffect(() => {
@@ -33,6 +49,8 @@ export function SearchBox({
     const v = e.target.value
     setValue(v)
     if (!onHome) return
+    clearTimeout(trackTimer.current)
+    trackTimer.current = setTimeout(() => flushTrack(v), SEARCH_TRACK_DELAY)
     // Chữ đầu tiên → tạo mục lịch sử mới (Back quay về danh sách trước khi tìm); gõ tiếp → thay thế.
     const url = catalogUrl({ q: v.trim() })
     if (urlQ) window.history.replaceState(null, '', url)
@@ -42,6 +60,7 @@ export function SearchBox({
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const q = value.trim()
+    flushTrack(q)
     if (onHome) {
       // Đã lọc sẵn khi gõ; Enter chỉ ẩn bàn phím (mobile) và cuộn lên đầu danh sách.
       ;(document.activeElement as HTMLElement | null)?.blur()

@@ -1,14 +1,15 @@
 'use client'
 
 import type { ComponentType } from 'react'
+import { usePathname } from 'next/navigation'
 import { Phone, Facebook } from 'lucide-react'
 import { ZaloIcon } from '@/components/icons/ZaloIcon'
 import type { SiteSetting } from '@/payload-types'
-import { trackBuyClick, type BuyChannel } from '@/lib/gtag'
+import { productSlugFromPath, trackClick, type TrackChannel } from '@/lib/tracking'
 import { externalHref } from '@/lib/format'
 
 type Item = {
-  channel: BuyChannel
+  channel: TrackChannel
   href: string
   label: string
   icon: ComponentType<{ size?: number }>
@@ -32,6 +33,8 @@ export function FloatingContact({
   fallbackHotline?: string | null
 }) {
   const c = config || {}
+  // Đang xem SP (trang chi tiết / popup) → ghi kèm slug SP để biết khách hỏi về SP nào.
+  const productSlug = productSlugFromPath(usePathname())
 
   const items: Item[] = []
 
@@ -82,7 +85,9 @@ export function FloatingContact({
             rel={item.isTel ? undefined : 'noopener noreferrer'}
             aria-label={item.label}
             title={item.label}
-            onClick={() => trackBuyClick(item.channel, 'site')}
+            onClick={() =>
+              trackClick({ channel: item.channel, placement: 'floating', productSlug, url: item.href })
+            }
             className={`grid h-12 w-12 place-items-center rounded-full shadow-md transition-transform hover:scale-105 ${
               item.accent
                 ? 'bg-accent text-ink'

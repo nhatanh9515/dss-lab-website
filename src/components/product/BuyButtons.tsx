@@ -2,7 +2,7 @@
 
 import { ShoppingBag, Music2, MessageCircle, Facebook, Phone } from 'lucide-react'
 import type { Product } from '@/payload-types'
-import { trackBuyClick, type BuyChannel } from '@/lib/gtag'
+import { trackClick, type TrackChannel } from '@/lib/tracking'
 import { externalHref } from '@/lib/format'
 
 type Links = NonNullable<Product['links']>
@@ -22,14 +22,14 @@ export function BuyButtons({
   // PM yêu cầu 2026-12); khách vẫn còn các nút liên hệ bên dưới.
   const purchase = (isOutOfStock ? [] : [
     {
-      channel: 'shopee' as BuyChannel,
+      channel: 'shopee' as TrackChannel,
       href: externalHref(l.shopee),
       label: 'Mua trên Shopee',
       icon: ShoppingBag,
       style: 'bg-channel-shopee text-white',
     },
     {
-      channel: 'tiktok' as BuyChannel,
+      channel: 'tiktok' as TrackChannel,
       href: externalHref(l.tiktok),
       label: 'Mua trên TikTok Shop',
       icon: Music2,
@@ -40,21 +40,21 @@ export function BuyButtons({
   // Kênh liên hệ — luôn hiển thị để khách hỏi, kể cả khi hết hàng.
   const contact = [
     {
-      channel: 'zalo' as BuyChannel,
+      channel: 'zalo' as TrackChannel,
       href: externalHref(l.zalo),
       label: 'Chat Zalo',
       icon: MessageCircle,
       style: 'bg-accent text-ink',
     },
     {
-      channel: 'facebook' as BuyChannel,
+      channel: 'facebook' as TrackChannel,
       href: externalHref(l.facebook),
       label: 'Nhắn Facebook',
       icon: Facebook,
       style: 'border border-line-strong text-ink',
     },
     {
-      channel: 'call' as BuyChannel,
+      channel: 'call' as TrackChannel,
       href: l.hotline ? `tel:${l.hotline}` : undefined,
       label: l.hotline ? `Gọi ${l.hotline}` : 'Gọi điện',
       icon: Phone,
@@ -83,7 +83,9 @@ export function BuyButtons({
             href={b.href as string}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackBuyClick(b.channel, slug)}
+            onClick={() =>
+              trackClick({ channel: b.channel, placement: 'detail', productSlug: slug, url: b.href })
+            }
             className={`flex items-center justify-center gap-2 rounded-pill px-5 py-3 text-sm font-medium transition-opacity hover:opacity-90 ${b.style}`}
           >
             <Icon size={17} /> {b.label}
@@ -103,7 +105,9 @@ export function BuyButtons({
                 href={b.href as string}
                 target={isTel ? undefined : '_blank'}
                 rel={isTel ? undefined : 'noopener noreferrer'}
-                onClick={() => trackBuyClick(b.channel, slug)}
+                onClick={() =>
+              trackClick({ channel: b.channel, placement: 'detail', productSlug: slug, url: b.href })
+            }
                 className={`flex items-center justify-center gap-1.5 rounded-pill px-3 py-2.5 text-[13px] font-medium transition-opacity hover:opacity-90 ${b.style}`}
               >
                 <Icon size={15} /> {b.label}

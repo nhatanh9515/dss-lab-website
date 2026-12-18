@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Menu, X, Phone } from 'lucide-react'
 import { NAV_LINKS } from './nav-links'
 import { SITE_NAME } from '@/lib/site'
+import { trackClick } from '@/lib/tracking'
 
 export function MobileNav({ hotline }: { hotline?: string | null }) {
   const [open, setOpen] = useState(false)
@@ -61,6 +62,9 @@ export function MobileNav({ hotline }: { hotline?: string | null }) {
         {hotline && (
           <a
             href={`tel:${hotline}`}
+            onClick={() =>
+              trackClick({ channel: 'call', placement: 'menu', url: `tel:${hotline}` })
+            }
             className="mt-auto flex items-center gap-2 rounded-pill bg-accent px-4 py-3 text-sm font-medium text-ink"
           >
             <Phone size={16} /> {hotline}

@@ -3,17 +3,20 @@ import type { SiteSetting } from '@/payload-types'
 import { NAV_LINKS } from './nav-links'
 import { externalHref } from '@/lib/format'
 import { SITE_NAME } from '@/lib/site'
+import { trackAttrs, type TrackChannel } from '@/lib/tracking'
 
 export function Footer({ settings }: { settings: SiteSetting }) {
   const social = settings.social || {}
-  const socialLinks = [
-    { key: 'facebook', label: 'Facebook', href: externalHref(social.facebook) },
-    { key: 'instagram', label: 'Instagram', href: externalHref(social.instagram) },
-    { key: 'tiktok', label: 'TikTok', href: externalHref(social.tiktok) },
-    { key: 'zalo', label: 'Zalo', href: externalHref(social.zalo) },
-    { key: 'shopee', label: 'Shopee', href: externalHref(social.shopee) },
-    { key: 'youtube', label: 'YouTube', href: externalHref(social.youtube) },
-  ].filter((s) => s.href)
+  const socialLinks = (
+    [
+      { key: 'facebook', label: 'Facebook', href: externalHref(social.facebook) },
+      { key: 'instagram', label: 'Instagram', href: externalHref(social.instagram) },
+      { key: 'tiktok', label: 'TikTok', href: externalHref(social.tiktok) },
+      { key: 'zalo', label: 'Zalo', href: externalHref(social.zalo) },
+      { key: 'shopee', label: 'Shopee', href: externalHref(social.shopee) },
+      { key: 'youtube', label: 'YouTube', href: externalHref(social.youtube) },
+    ] satisfies { key: TrackChannel; label: string; href?: string | null }[]
+  ).filter((s) => s.href)
 
   const year = new Date().getFullYear()
   const tagline =
@@ -36,7 +39,11 @@ export function Footer({ settings }: { settings: SiteSetting }) {
             {settings.hotline && (
               <p className="mt-3 text-sm text-ink-soft">
                 Hotline:{' '}
-                <a href={`tel:${settings.hotline}`} className="text-ink">
+                <a
+                  href={`tel:${settings.hotline}`}
+                  {...trackAttrs('call', 'footer')}
+                  className="text-ink"
+                >
                   {settings.hotline}
                 </a>
               </p>
@@ -75,6 +82,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
                       href={s.href as string}
                       target="_blank"
                       rel="noopener noreferrer"
+                      {...trackAttrs(s.key, 'footer')}
                       className="text-sm text-ink-soft transition-colors hover:text-ink"
                     >
                       {s.label}

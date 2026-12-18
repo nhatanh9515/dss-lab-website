@@ -51,6 +51,7 @@ export default async function ProductModalPage({
             title={product.title}
             price={product.price}
             size="lg"
+            placement="popup"
           />
         ) : undefined
       }

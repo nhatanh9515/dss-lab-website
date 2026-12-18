@@ -131,15 +131,14 @@ Sprint 2: ✅ HOÀN THÀNH (frontend cho khách, mobile-first)
 - <BuyButtons/>: chỉ render nút có link; nút gọi dùng tel:; hết hàng → disable nút mua + hiện "Tạm hết hàng"; bắn GA4 event click_*
 - Trang /gioi-thieu (tĩnh) và /lien-he (từ SiteSettings)
 - Loading skeleton qua <Suspense> trong trang (2026-12: trang chủ bỏ skeleton vì lọc trên trình duyệt) (KHÔNG dùng loading.tsx vì nó làm notFound() trả 200 thay vì 404), empty state, not-found (404 chuẩn)
-- GA4 nạp qua NEXT_PUBLIC_GA4_ID (tuỳ chọn); thêm 3 field cho Product: benefits(richText), ingredients(textarea), howToUse(richText)
+- (2026-12: GA4 giờ cấu hình trong GTM, xem Sprint 6) Thêm 3 field cho Product: benefits(richText), ingredients(textarea), howToUse(richText)
 - LƯU Ý cho sprint sau: không đặt loading.tsx ở gốc (frontend) hay ở san-pham/ vì sẽ phá HTTP 404 của trang chi tiết
 
 Sprint 3: ✅ HOÀN THÀNH (SEO + Analytics + tối ưu tốc độ)
 - generateMetadata động mọi trang (title/description/OG/canonical), fallback SiteSettings; metadataBase
 - sitemap.xml + robots.txt tự sinh từ Payload (src/app/sitemap.ts, robots.ts)
 - JSON-LD: Organization (layout), Product (offers + availability map từ stockStatus), BreadcrumbList (trang chi tiết)
-- Analytics: GA4 qua @next/third-parties + Meta Pixel (next/script); ID từ NEXT_PUBLIC_GA4_ID / NEXT_PUBLIC_META_PIXEL_ID
-- Event click_shopee/tiktok/zalo/facebook/call kèm { channel, product_slug } cho cả GA4 và Meta Pixel
+- Analytics: (2026-12 đã chuyển sang Google Tag Manager — xem mục ĐO LƯỜNG ở Sprint 6)
 - Ảnh: next/image + sizes khắp nơi, priority cho banner/gallery hero, lazy dưới màn hình; CLS = 0
 - Lighthouse mobile (bản production, cache ấm): Trang chủ perf 92-94, Chi tiết LCP 2.4s;
   SEO 100, a11y 94-96, best-practices 96. Dao động điểm perf local là do tải máy (Chrome nhiều tab),
@@ -210,3 +209,14 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
   và chuyển ngược về đó khi bấm logo/menu "Sản phẩm" → đừng chuyển sang static nếu chưa xử lý được lỗi này.
   Đã xoá ProductList + ProductCardSkeleton (không còn dùng).
 - LƯU Ý JSX: viết `{SITE_NAME} qua` cuối dòng bị mất dấu cách khi build → câu có biến thì gộp thành 1 template string.
+- ĐO LƯỜNG = GOOGLE TAG MANAGER (container GTM-T6L5TD3N, gắn trong components/analytics/Analytics.tsx qua
+  @next/third-parties GoogleTagManager; CHỈ nạp khi VERCEL_ENV=production, test local đặt NEXT_PUBLIC_GTM_ID).
+  KHÔNG gắn GA4 / Meta Pixel trực tiếp trong code nữa (đã xoá MetaPixel.tsx, lib/gtag.ts) — cấu hình trong GTM, tránh đếm trùng.
+  Code chỉ đẩy sự kiện vào window.dataLayer (src/lib/tracking.ts):
+  click_<channel> {channel, placement, product_slug, link_url}; channel: shopee/tiktok/zalo/facebook/call/instagram/youtube;
+  placement: card/popup/detail/floating/menu/footer/contact_page. Messenger vẫn là click_facebook (phân biệt bằng link_url m.me).
+  Nút nổi tự lấy product_slug từ URL /san-pham/<slug> (popup/chi tiết). Luôn push đủ khoá (undefined = xoá) vì GTM nhớ giá trị cũ.
+  search {search_term}: ghi sau 1.5s ngừng gõ hoặc khi Enter, ≥2 ký tự, không ghi trùng.
+  Link trong server component (footer, /lien-he) gắn {...trackAttrs(channel, placement)} → ClickTracker (layout) bắt cú bấm.
+  CHƯA LÀM: GA4 trong GTM (chờ PM gửi mã G-…) → soạn file import container; lưu ý bộ lọc/tìm kiếm đổi URL bằng
+  pushState/replaceState → GA4 "page changes based on browser history" có thể đếm page_view ảo, cần xử lý khi cấu hình.

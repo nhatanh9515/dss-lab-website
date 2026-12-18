@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Phone } from 'lucide-react'
 import { getSiteSettings } from '@/lib/queries'
 import { SITE_NAME } from '@/lib/site'
+import { trackAttrs, type TrackChannel } from '@/lib/tracking'
 
 /** Trang tĩnh, làm mới tối đa mỗi 1 giờ (hoặc ngay khi sửa Cấu hình website). */
 export const revalidate = 3600
@@ -22,13 +23,15 @@ export default async function ContactPage() {
   const settings = await getSiteSettings()
   const social = settings.social || {}
 
-  const channels = [
-    { label: 'Zalo', href: social.zalo },
-    { label: 'Facebook', href: social.facebook },
-    { label: 'Instagram', href: social.instagram },
-    { label: 'TikTok', href: social.tiktok },
-    { label: 'Shopee', href: social.shopee },
-  ].filter((c) => c.href)
+  const channels = (
+    [
+      { key: 'zalo', label: 'Zalo', href: social.zalo },
+      { key: 'facebook', label: 'Facebook', href: social.facebook },
+      { key: 'instagram', label: 'Instagram', href: social.instagram },
+      { key: 'tiktok', label: 'TikTok', href: social.tiktok },
+      { key: 'shopee', label: 'Shopee', href: social.shopee },
+    ] satisfies { key: TrackChannel; label: string; href?: string | null }[]
+  ).filter((c) => c.href)
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10 md:px-9">
@@ -59,6 +62,7 @@ export default async function ContactPage() {
       {settings.hotline && (
         <a
           href={`tel:${settings.hotline}`}
+          {...trackAttrs('call', 'contact_page')}
           className="mt-6 flex items-center gap-3 rounded-lg bg-accent px-5 py-4"
         >
           <span className="grid h-10 w-10 place-items-center rounded-full bg-bg text-ink">
@@ -82,6 +86,7 @@ export default async function ContactPage() {
               href={c.href as string}
               target="_blank"
               rel="noopener noreferrer"
+              {...trackAttrs(c.key, 'contact_page')}
               className="rounded-lg border border-line px-4 py-4 text-center text-sm font-medium text-ink transition-colors hover:bg-surface"
             >
               {c.label}

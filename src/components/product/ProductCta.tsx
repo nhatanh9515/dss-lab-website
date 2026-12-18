@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { ProductCtaTarget } from '@/lib/contact'
-import { trackBuyClick, type BuyChannel } from '@/lib/gtag'
+import { trackClick, type TrackChannel } from '@/lib/tracking'
 import { formatPrice } from '@/lib/format'
 import { CARD_BTN_SIZE } from './card-button'
 
@@ -20,7 +20,7 @@ const CHAT_APP: Partial<Record<ProductCtaTarget['kind'], string>> = {
 }
 
 /** Kênh CTA → kênh analytics (event click_*). */
-const TRACK_CHANNEL: Record<ProductCtaTarget['kind'], BuyChannel> = {
+const TRACK_CHANNEL: Record<ProductCtaTarget['kind'], TrackChannel> = {
   shopee: 'shopee',
   messenger: 'facebook',
   zalo: 'zalo',
@@ -65,12 +65,15 @@ export function ProductCta({
   title,
   price,
   size = 'sm',
+  placement,
 }: {
   cta: ProductCtaTarget
   slug: string
   title: string
   price: number
   size?: 'sm' | 'lg'
+  /** Vị trí nút — gửi kèm sự kiện đo lường. */
+  placement: 'card' | 'popup'
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -83,7 +86,7 @@ export function ProductCta({
   const chatApp = CHAT_APP[cta.kind]
 
   const onClick = () => {
-    trackBuyClick(TRACK_CHANNEL[cta.kind], slug)
+    trackClick({ channel: TRACK_CHANNEL[cta.kind], placement, productSlug: slug, url: cta.href })
     if (chatApp) {
       const url = `${window.location.origin}/san-pham/${slug}`
       copyText(

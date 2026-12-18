@@ -18,8 +18,7 @@ Làm theo đúng thứ tự. Chỗ nào cần **bạn tự tay làm** đều ghi
 | `R2_ACCESS_KEY_ID` | ✅ | R2 API token. |
 | `R2_SECRET_ACCESS_KEY` | ✅ | R2 API token. |
 | `R2_PUBLIC_URL` | ✅ | URL công khai của bucket, vd `https://pub-xxxx.r2.dev`. |
-| `NEXT_PUBLIC_GA4_ID` | ⚪ | Mã GA4 `G-XXXX`. Trống thì không đo Google Analytics. |
-| `NEXT_PUBLIC_META_PIXEL_ID` | ⚪ | Mã Meta Pixel (chuỗi số). Trống thì không đo Facebook. |
+| `NEXT_PUBLIC_GTM_ID` | ⚪ | KHÔNG cần trên production (mã `GTM-T6L5TD3N` đã gắn trong code). GA4/Pixel cấu hình trong GTM. Chỉ đặt khi muốn bật GTM ở bản preview. |
 
 > Các biến `.env` trên máy đã có sẵn — bạn chỉ cần **copy y nguyên sang Vercel**,
 > RIÊNG 3 biến sau phải chỉnh cho production:
