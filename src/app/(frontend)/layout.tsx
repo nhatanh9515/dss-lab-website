@@ -53,6 +53,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       ...(ogImage ? { images: [ogImage] } : {}),
     },
+    // Xác minh quyền sở hữu tên miền với Google Search Console (mã công khai, không phải bí mật).
+    // KHÔNG xoá — Search Console kiểm tra lại định kỳ, mất thẻ là mất quyền truy cập.
+    verification: { google: '73lr5PAf2ztE-65lg2PilIMVGHSC9rdhOZuYSvr6S7c' },
   }
 }
 

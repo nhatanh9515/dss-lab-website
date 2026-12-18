@@ -230,4 +230,6 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
     ?q= lên URL khi ngừng gõ 1s / Enter / rời ô (tránh ghi "k","ke","kem"). Tham số là q (spec PM ghi nhầm là search).
   - Trang chi tiết SP không bán Shopee (hoặc hết hàng) có nút "Liên hệ mua" (ProductCta, Messenger ?ref=slug) trong BuyButtons.
   - Trang /lien-he có thêm ô Messenger (floatingContact.messengerUrl).
+- Google Search Console: thẻ xác minh google-site-verification nằm trong generateMetadata của (frontend)/layout.tsx
+  (field verification.google) — KHÔNG xoá, mất thẻ là Search Console mất quyền xác minh.
   - CHƯA LÀM (chờ PM): thông báo thu thập dữ liệu/cookie theo NĐ 13/2023 — cần câu chữ pháp lý duyệt + trang chính sách.
