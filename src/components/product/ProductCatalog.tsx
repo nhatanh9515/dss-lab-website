@@ -4,6 +4,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -11,6 +12,7 @@ import {
   type ReactNode,
 } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { Check, ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { CATALOG_SEARCH_EVENT, catalogUrl, matchesSearch } from '@/lib/catalog'
 import { SITE_NAME } from '@/lib/site'
 import { ALL_CATEGORY, LIST_ALL, LIST_SEARCH, trackAttrs } from '@/lib/tracking'
@@ -48,10 +50,111 @@ function UrlSync({ onChange }: { onChange: (f: Filter) => void }) {
   return null
 }
 
-const chipClass = (active: boolean) =>
-  `rounded-pill border px-4 py-2 text-[13px] transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-    active ? 'border-ink bg-ink text-bg' : 'border-line-strong text-ink hover:bg-surface'
-  }`
+/**
+ * Bộ lọc loại da dạng dropdown (nút + danh sách link), đặt cùng hàng tiêu đề danh sách.
+ * Không dùng <select> gốc: GTM đo filter_category qua cú BẤM vào phần tử [data-track],
+ * mà chọn trong <select> không tạo cú bấm lên <option>.
+ * Danh sách luôn nằm trong DOM (đóng = class hidden) → link danh mục vẫn được Google đọc,
+ * và phần tử khách vừa bấm không bị gỡ khỏi trang trước khi GTM đọc thuộc tính.
+ */
+function CategoryDropdown({
+  categories,
+  active,
+  onSelect,
+}: {
+  categories: { slug: string; name: string }[]
+  /** slug đang lọc ('' = tất cả) */
+  active: string
+  onSelect: (slug: string) => (e: MouseEvent<HTMLAnchorElement>) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuId = useId()
+
+  // Bấm ra ngoài / phím Esc → đóng.
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  // Bộ lọc đổi từ nơi khác (Back/Forward, tìm kiếm) → đóng.
+  useEffect(() => setOpen(false), [active])
+
+  const options = [{ slug: '', name: 'Tất cả' }, ...categories]
+  const current = options.find((o) => o.slug === active) ?? options[0]
+
+  return (
+    <nav ref={rootRef} aria-label="Lọc theo loại da" className="relative shrink-0">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((o) => !o)}
+        className={`inline-flex items-center gap-1.5 rounded-pill border px-3.5 py-2 text-[13px] text-ink transition-colors hover:bg-surface focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+          active ? 'border-ink' : 'border-line-strong'
+        } ${open ? 'bg-surface' : ''}`}
+      >
+        <SlidersHorizontal size={14} aria-hidden className="shrink-0" />
+        <span className="sr-only sm:not-sr-only">Loại da:</span>
+        <span className="max-w-[9.5rem] truncate font-medium">{current.name}</span>
+        <ChevronDown
+          size={15}
+          aria-hidden
+          className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      <ul
+        id={menuId}
+        className={`absolute right-0 top-full z-30 mt-2 min-w-[13rem] overflow-hidden rounded border border-line bg-bg py-1 shadow-lg ${
+          open ? '' : 'hidden'
+        }`}
+      >
+        {options.map((o) => {
+          const isActive = o.slug === active
+          return (
+            <li key={o.slug || ALL_CATEGORY}>
+              <a
+                href={o.slug ? catalogUrl({ category: o.slug }) : '/'}
+                onClick={(e) => {
+                  onSelect(o.slug)(e)
+                  setOpen(false)
+                }}
+                aria-current={isActive ? 'true' : undefined}
+                {...trackAttrs({
+                  event: 'filter_category',
+                  location: 'filter_bar',
+                  category: o.slug || ALL_CATEGORY,
+                })}
+                className={`flex items-center justify-between gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface focus:outline-none focus-visible:bg-surface ${
+                  isActive ? 'font-medium text-ink' : 'text-ink-soft'
+                }`}
+              >
+                {o.name}
+                {isActive && <Check size={15} aria-hidden className="shrink-0" />}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
 
 /**
  * Danh sách SP trang chủ: tải sẵn tất cả, bấm bộ lọc / gõ tìm kiếm chỉ ẩn-hiện thẻ ngay
@@ -140,38 +243,14 @@ export function ProductCatalog({
         <UrlSync onChange={onUrlChange} />
       </Suspense>
 
-      {/* Bộ lọc danh mục */}
-      <nav aria-label="Lọc theo danh mục" className="flex flex-wrap gap-2">
-        <a
-          href="/"
-          onClick={select('')}
-          aria-current={!category && !q ? 'true' : undefined}
-          {...trackAttrs({ event: 'filter_category', location: 'filter_bar', category: ALL_CATEGORY })}
-          className={chipClass(!category && !q)}
-        >
-          Tất cả
-        </a>
-        {categories.map((c) => {
-          const active = !q && category === c.slug
-          return (
-            <a
-              key={c.slug}
-              href={catalogUrl({ category: c.slug })}
-              onClick={select(c.slug)}
-              aria-current={active ? 'true' : undefined}
-              {...trackAttrs({ event: 'filter_category', location: 'filter_bar', category: c.slug })}
-              className={chipClass(active)}
-            >
-              {c.name}
-            </a>
-          )
-        })}
-      </nav>
-
-      <div className="mt-6">
-        <h1 className="mb-4 font-heading text-lg font-medium tracking-[2px] md:text-xl">
-          {heading}
-        </h1>
+      <div>
+        {/* Tiêu đề danh sách + bộ lọc loại da (dropdown) cùng một hàng */}
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h1 className="min-w-0 break-words font-heading text-lg font-medium tracking-[2px] md:text-xl">
+            {heading}
+          </h1>
+          <CategoryDropdown categories={categories} active={q ? '' : category} onSelect={select} />
+        </div>
 
         {visibleCount === 0 && (
           <div className="rounded-lg bg-surface px-4 py-12 text-center">

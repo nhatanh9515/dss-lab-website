@@ -230,6 +230,10 @@ Sprint 6: ✅ POPUP SẢN PHẨM + NÚT CTA (2026-12)
     ?q= lên URL khi ngừng gõ 1s / Enter / rời ô (tránh ghi "k","ke","kem"). Tham số là q (spec PM ghi nhầm là search).
   - Trang chi tiết SP không bán Shopee (hoặc hết hàng) có nút "Liên hệ mua" (ProductCta, Messenger ?ref=slug) trong BuyButtons.
   - Trang /lien-he có thêm ô Messenger (floatingContact.messengerUrl).
+- BỘ LỌC LOẠI DA = DROPDOWN (2026-12-18, PM yêu cầu) cùng hàng tiêu đề danh sách (CategoryDropdown trong ProductCatalog):
+  nút "Loại da: <đang chọn> ▾" + danh sách link. KHÔNG đổi sang <select> gốc — GTM đo filter_category bằng cú bấm vào
+  [data-track], chọn <option> không tạo cú bấm. Danh sách luôn trong DOM (đóng = class hidden). Đóng khi bấm ra ngoài / Esc.
+  Không đóng menu theo blur (iOS chạm link không focus → menu ẩn trước khi click, click rơi xuống thẻ SP bên dưới).
 - Google Search Console: thẻ xác minh google-site-verification nằm trong generateMetadata của (frontend)/layout.tsx
   (field verification.google) — KHÔNG xoá, mất thẻ là Search Console mất quyền xác minh.
   - CHƯA LÀM (chờ PM): thông báo thu thập dữ liệu/cookie theo NĐ 13/2023 — cần câu chữ pháp lý duyệt + trang chính sách.
